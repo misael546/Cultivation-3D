@@ -68,8 +68,15 @@ func _run_smoke_test() -> void:
 		await physics_frame
 	var head_id := skeleton.find_bone("Head")
 	var left_thigh_id := skeleton.find_bone("thigh_l")
-	# GLB armature rest transforms do not map bone-pose origins to visible
-	# mesh height. The front-facing screenshot artifact is the orientation check.
+	var head_world := skeleton.global_transform * skeleton.get_bone_global_pose(head_id).origin
+	var thigh_world := skeleton.global_transform * skeleton.get_bone_global_pose(left_thigh_id).origin
+	if head_world.y <= thigh_world.y + 0.25:
+		_fail("Humanoid orientation invalid: head bone is not clearly above the thigh.")
+		return
+	var model_bounds := visual_meshes[0].get_aabb()
+	if model_bounds.size.y < 1.0:
+		_fail("Humanoid mesh has an unexpectedly small vertical bounds.")
+		return
 	var left_arm_pose := skeleton.get_bone_pose_rotation(skeleton.find_bone("upperarm_l"))
 	if left_arm_pose.is_equal_approx(Quaternion.IDENTITY):
 		_fail("Procedural idle pose did not lower the humanoid arms.")
