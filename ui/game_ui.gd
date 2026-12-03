@@ -243,7 +243,7 @@ func _show_inventory() -> void:
 	for item_id in inventory.keys():
 		var row := HBoxContainer.new()
 		var item_label := Label.new()
-		var display_name := item_id
+		var display_name: String = str(item_id)
 		if item_id == "Qi Pill":
 			display_name = "Píldora de Qi"
 		elif item_id == "Spirit Herb":
