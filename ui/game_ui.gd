@@ -10,6 +10,8 @@ var _near_parchment := false
 var _hud: Label
 var _creation_panel: PanelContainer
 var _market_panel: PanelContainer
+var _inventory_panel: PanelContainer
+var _breakthrough_button: Button
 var _market_balance: Label
 var _meditate_button: Button
 var _market_button: Button
@@ -57,6 +59,17 @@ func _build_hud() -> void:
 	_market_button.visible = false
 	_market_button.pressed.connect(_toggle_market)
 	actions.add_child(_market_button)
+	var inventory_button := Button.new()
+	inventory_button.text = "Inventario"
+	inventory_button.custom_minimum_size = Vector2(130, 52)
+	inventory_button.pressed.connect(_toggle_inventory)
+	actions.add_child(inventory_button)
+	_breakthrough_button = Button.new()
+	_breakthrough_button.text = "Avance de reino"
+	_breakthrough_button.custom_minimum_size = Vector2(160, 52)
+	_breakthrough_button.visible = false
+	_breakthrough_button.pressed.connect(_attempt_breakthrough)
+	actions.add_child(_breakthrough_button)
 
 func _show_creation() -> void:
 	_creation_panel = PanelContainer.new()
@@ -193,6 +206,59 @@ func _close_market() -> void:
 		_market_panel.queue_free()
 	_market_panel = null
 
+
+func _toggle_inventory() -> void:
+	if is_instance_valid(_inventory_panel):
+		_close_inventory()
+	else:
+		_close_market()
+		_show_inventory()
+
+func _show_inventory() -> void:
+	_inventory_panel = PanelContainer.new()
+	_inventory_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_inventory_panel.position = Vector2(-230, -190)
+	_inventory_panel.custom_minimum_size = Vector2(460, 380)
+	add_child(_inventory_panel)
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 10)
+	_inventory_panel.add_child(layout)
+	var title := Label.new()
+	title.text = "INVENTARIO"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	layout.add_child(title)
+	var inventory: Dictionary = SaveManager.data.get("inventory", {})
+	for item_id in inventory.keys():
+		var row := HBoxContainer.new()
+		var item_label := Label.new()
+		item_label.text = "%s x %d" % [item_id, int(inventory[item_id])]
+		item_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(item_label)
+		if item_id == "Qi Pill" and int(inventory[item_id]) > 0:
+			var use_button := Button.new()
+			use_button.text = "Usar (+35 Qi)"
+			use_button.pressed.connect(func() -> void:
+				SaveManager.consume_item("Qi Pill")
+				_close_inventory()
+				_update_hud()
+				_show_inventory()
+			)
+			row.add_child(use_button)
+		layout.add_child(row)
+	var close := Button.new()
+	close.text = "Cerrar"
+	close.pressed.connect(_close_inventory)
+	layout.add_child(close)
+
+func _close_inventory() -> void:
+	if is_instance_valid(_inventory_panel):
+		_inventory_panel.queue_free()
+	_inventory_panel = null
+
+func _attempt_breakthrough() -> void:
+	if SaveManager.attempt_breakthrough():
+		_update_hud()
+
 func _update_hud() -> void:
 	if not is_instance_valid(_hud):
 		return
@@ -200,10 +266,8 @@ func _update_hud() -> void:
 		_hud.text = "Cultivation 3D"
 		return
 	var path_name := "Luz" if SaveManager.data.get("cultivation_path") == "light" else "Oscuridad"
-	_hud.text = "%s  |  %s  |  Qi: %d / %d  |  💎 %d" % [
-		SaveManager.data.get("character_name", "Cultivador"),
-		path_name,
-		int(SaveManager.data.get("qi", 0.0)),
-		int(SaveManager.data.get("qi_max", 100.0)),
-		int(SaveManager.data.get("spirit_stones", 0))
-	]
+	var qi_now := float(SaveManager.data.get("qi", 0.0))
+	var qi_limit := float(SaveManager.data.get("qi_max", 100.0))
+	_hud.text = "%s | %s | %s | Qi: %d / %d | Piedras: %d" % [SaveManager.data.get("character_name", "Cultivador"), path_name, SaveManager.data.get("realm", "Mortal"), int(qi_now), int(qi_limit), int(SaveManager.data.get("spirit_stones", 0))]
+	if is_instance_valid(_breakthrough_button):
+		_breakthrough_button.visible = qi_now >= qi_limit
