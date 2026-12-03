@@ -50,4 +50,4 @@ Los recursos gráficos definitivos se incorporarán desde paquetes externos con 
 
 ## Verificación
 
-GitHub Actions incluye una comprobación headless con Godot 4.3 que importa el proyecto, analiza los scripts y arranca la escena principal. La primera ejecución registrada terminó correctamente. Las últimas mejoras posteriores todavía deben pasar una nueva ejecución de CI y, además, se necesita una prueba visual en Godot y controles táctiles en un dispositivo Android. No se afirma que exista una compilación APK ni una prueba física en dispositivo.
+GitHub Actions incluye una comprobación headless con Godot 4.3 que importa el proyecto, analiza los scripts y arranca la escena principal. La primera ejecución detectó un error de inferencia de tipo en el inventario; ya está corregido y el flujo ahora está configurado para fallar cuando encuentre errores de script o de ejecución. La versión corregida aún necesita una nueva ejecución confirmatoria y, además, una prueba visual en Godot y controles táctiles en un dispositivo Android. No se afirma que exista una compilación APK ni una prueba física en dispositivo.
