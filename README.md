@@ -25,6 +25,16 @@ RPG de cultivación espiritual en tercera persona, diseñado primero para Androi
 3. Abre `project.godot` desde el Project Manager de Godot.
 4. Ejecuta con F6/F5.
 
+## Probar en Android
+
+1. Instala **Godot Engine 4 para Android** desde [la página oficial](https://godotengine.org/download/android/).
+2. Descarga el proyecto como ZIP desde [Cultivation-3D](https://github.com/misael546/Cultivation-3D/archive/refs/heads/main.zip).
+3. Extrae la carpeta en Descargas.
+4. En Godot, pulsa **Importar** y selecciona el archivo `project.godot` de esa carpeta.
+5. Abre el proyecto y pulsa **Ejecutar proyecto**.
+
+Esto ejecuta la cueva dentro del editor; todavía no es un APK independiente. El editor de Android sigue siendo experimental y su interfaz no está optimizada para teléfonos. [Detalles oficiales](https://docs.godotengine.org/en/4.7/tutorials/editor/using_the_android_editor.html).
+
 ## Controles
 
 ### PC
