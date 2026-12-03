@@ -7,7 +7,6 @@ const GAME_UI_SCRIPT: Script = preload("res://ui/game_ui.gd")
 
 var _player: CharacterBody3D
 var _save_elapsed := 0.0
-static var _shared_rock_texture: NoiseTexture2D
 
 func _ready() -> void:
 	_build_environment()
@@ -116,6 +115,13 @@ func _build_cave() -> void:
 	_add_rock(Vector3(6.0, 0.24, 1.2), Vector3(0.64, 0.34, 0.52), Color(0.27, 0.25, 0.24))
 	_add_rock(Vector3(-5.9, 0.30, 6.0), Vector3(0.72, 0.38, 0.54), Color(0.22, 0.23, 0.27))
 	_add_rock(Vector3(5.8, 0.34, 6.2), Vector3(0.65, 0.42, 0.72), Color(0.25, 0.23, 0.25))
+	for side in [-1.0, 1.0]:
+		for i in range(5):
+			var z := -7.0 + float(i) * 3.1
+			var y := 0.75 + float((i * 2) % 3) * 0.85
+			_add_rock(Vector3(side * 6.62, y, z), Vector3(0.38, 0.72, 1.0), Color(0.20 + 0.025 * i, 0.21 + 0.018 * i, 0.25 + 0.02 * i))
+		_add_rock(Vector3(side * 5.4, 3.95, -4.5), Vector3(1.0, 0.42, 1.4), Color(0.19, 0.20, 0.24))
+		_add_rock(Vector3(side * 5.1, 3.92, 3.4), Vector3(1.2, 0.48, 1.0), Color(0.22, 0.22, 0.26))
 	_add_stalagmite(Vector3(-4.7, 0.0, -7.1), 1.0)
 	_add_stalagmite(Vector3(4.4, 0.0, -7.0), 0.82)
 	_add_stalagmite(Vector3(-4.8, 0.0, 6.8), 0.75)
@@ -196,28 +202,65 @@ func _add_box(node_name: String, box_position: Vector3, box_size: Vector3, color
 	body.add_child(collision)
 	add_child(body)
 
-func _make_rock_material(base_color: Color) -> StandardMaterial3D:
-	if _shared_rock_texture == null:
-		var noise := FastNoiseLite.new()
-		noise.seed = 37
-		noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
-		noise.frequency = 0.065
-		noise.fractal_octaves = 4
-		var texture := NoiseTexture2D.new()
-		texture.width = 512
-		texture.height = 512
-		texture.seamless = true
-		texture.noise = noise
-		var ramp := Gradient.new()
-		ramp.set_color(0, Color(0.42, 0.42, 0.42))
-		ramp.set_color(1, Color(1.0, 1.0, 1.0))
-		texture.color_ramp = ramp
-		_shared_rock_texture = texture
-	var material := StandardMaterial3D.new()
-	material.albedo_color = base_color
-	material.albedo_texture = _shared_rock_texture
-	material.roughness = 1.0
-	material.uv1_scale = Vector3(3.0, 3.0, 3.0)
+
+func _make_rock_material(base_color: Color) -> ShaderMaterial:
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+uniform vec4 base_color : source_color = vec4(0.28, 0.30, 0.34, 1.0);
+float hash21(vec2 p) {
+	p = fract(p * vec2(123.34, 456.21));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
+}
+float noise2(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+		mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float fbm(vec2 p) {
+	float v = 0.0;
+	float a = 0.5;
+	for (int i = 0; i < 4; i++) {
+		v += noise2(p) * a;
+		p *= 2.03;
+		a *= 0.5;
+	}
+	return v;
+}
+void fragment() {
+	vec2 p = UV * 7.0;
+	vec2 cell = floor(p);
+	vec2 local = fract(p);
+	float nearest = 10.0;
+	float second = 10.0;
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			vec2 g = vec2(float(x), float(y));
+			vec2 id = cell + g;
+			vec2 feature = vec2(hash21(id), hash21(id + 19.7)) * 0.72 + 0.14;
+			float d = length(g + feature - local);
+			if (d < nearest) {
+				second = nearest;
+				nearest = d;
+			} else if (d < second) {
+				second = d;
+			}
+		}
+	}
+	float seams = smoothstep(0.025, 0.085, second - nearest);
+	float grain = fbm(p * 2.8);
+	float fleck = noise2(p * 17.0) * 0.10;
+	vec3 stone = base_color.rgb * mix(0.72, 1.16, grain + fleck);
+	ALBEDO = stone * mix(0.42, 1.0, seams);
+	ROUGHNESS = 0.96;
+}
+"""
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	material.set_shader_parameter("base_color", base_color)
 	return material
 
 func _add_stalagmite(stalagmite_position: Vector3, height: float) -> void:
@@ -308,11 +351,27 @@ func _add_torch(torch_position: Vector3) -> void:
 	lantern_mesh.radial_segments = 8
 	torch.mesh = lantern_mesh
 	var lantern_material := StandardMaterial3D.new()
-	lantern_material.albedo_color = Color(1.0, 0.55, 0.20)
-	lantern_material.emission_enabled = true
-	lantern_material.emission = Color(1.0, 0.32, 0.08) * 1.5
+	lantern_material.albedo_color = Color(0.18, 0.10, 0.045)
+	lantern_material.metallic = 0.65
+	lantern_material.roughness = 0.35
 	lantern_mesh.material = lantern_material
 	add_child(torch)
+	var flame := MeshInstance3D.new()
+	flame.name = "LanternFlame"
+	flame.position = torch_position + Vector3(0.0, 0.25, 0.0)
+	var flame_mesh := SphereMesh.new()
+	flame_mesh.radius = 0.105
+	flame_mesh.height = 0.34
+	flame_mesh.radial_segments = 7
+	flame_mesh.rings = 4
+	flame.mesh = flame_mesh
+	var flame_material := StandardMaterial3D.new()
+	flame_material.albedo_color = Color(1.0, 0.54, 0.16)
+	flame_material.emission_enabled = true
+	flame_material.emission = Color(1.0, 0.32, 0.06) * 2.2
+	flame_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	flame_mesh.material = flame_material
+	add_child(flame)
 	var light := OmniLight3D.new()
 	light.position = torch_position
 	light.light_color = Color(1.0, 0.58, 0.30)
