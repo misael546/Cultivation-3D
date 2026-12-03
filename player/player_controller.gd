@@ -101,14 +101,45 @@ func _build_stylized_avatar() -> void:
 	fringe.size = Vector3(0.32, 0.10, 0.12)
 	_avatar_part(_avatar_root, "HairFringe", fringe, Vector3(0, 1.86, -0.19), Vector3.ONE, hair)
 	for side in [-1.0, 1.0]:
-		var eye := SphereMesh.new()
-		eye.radius = 0.026
-		eye.height = 0.04
-		_avatar_part(_avatar_root, "JadeEye", eye, Vector3(side * 0.085, 1.79, -0.205), Vector3(1, 1, 0.5), gold)
+		var eye_white := SphereMesh.new()
+		eye_white.radius = 0.035
+		eye_white.height = 0.052
+		_avatar_part(_avatar_root, "EyeWhite", eye_white, Vector3(side * 0.085, 1.79, -0.205), Vector3(1, 1, 0.45), _avatar_material(Color(0.91, 0.84, 0.68)))
+		var pupil := SphereMesh.new()
+		pupil.radius = 0.018
+		pupil.height = 0.026
+		_avatar_part(_avatar_root, "EyePupil", pupil, Vector3(side * 0.085, 1.79, -0.232), Vector3(1, 1, 0.45), _avatar_material(Color(0.075, 0.055, 0.04)))
+		var brow := BoxMesh.new()
+		brow.size = Vector3(0.085, 0.018, 0.025)
+		_avatar_part(_avatar_root, "Eyebrow", brow, Vector3(side * 0.085, 1.835, -0.205), Vector3.ONE, hair)
 		var shoulder := SphereMesh.new()
 		shoulder.radius = 0.16
 		shoulder.height = 0.20
 		_avatar_part(_avatar_root, "GoldShoulder", shoulder, Vector3(side * 0.32, 1.37, 0), Vector3(1, 0.75, 0.9), gold)
+	var nose := SphereMesh.new()
+	nose.radius = 0.035
+	nose.height = 0.055
+	_avatar_part(_avatar_root, "Nose", nose, Vector3(0, 1.755, -0.22), Vector3(0.85, 1.0, 0.7), skin)
+	var hair_knot := SphereMesh.new()
+	hair_knot.radius = 0.11
+	hair_knot.height = 0.22
+	_avatar_part(_avatar_root, "HairKnot", hair_knot, Vector3(0, 2.08, 0.10), Vector3(0.85, 1.0, 0.85), hair)
+	var collar := TorusMesh.new()
+	collar.inner_radius = 0.22
+	collar.outer_radius = 0.255
+	_avatar_part(_avatar_root, "GoldCollar", collar, Vector3(0, 1.48, 0), Vector3(1.0, 0.65, 0.82), gold)
+	var chest_seal := CylinderMesh.new()
+	chest_seal.top_radius = 0.075
+	chest_seal.bottom_radius = 0.075
+	chest_seal.height = 0.035
+	chest_seal.radial_segments = 6
+	_avatar_part(_avatar_root, "JadeOrderEmblem", chest_seal, Vector3(0, 1.22, -0.247), Vector3(1.0, 1.0, 0.35), gold)
+	var robe_trim := BoxMesh.new()
+	robe_trim.size = Vector3(0.035, 0.64, 0.025)
+	_avatar_part(_avatar_root, "RobeFrontTrim", robe_trim, Vector3(0.19, 1.02, -0.235), Vector3.ONE, gold)
+	var sash := BoxMesh.new()
+	sash.size = Vector3(0.18, 0.46, 0.035)
+	_avatar_part(_avatar_root, "Sash", sash, Vector3(-0.24, 0.69, -0.12), Vector3.ONE, gold)
 	_left_arm = _make_avatar_arm("LeftArm", Vector3(-0.36, 1.34, 0), skin, trim)
 	_right_arm = _make_avatar_arm("RightArm", Vector3(0.36, 1.34, 0), skin, trim)
 	_left_leg = _make_avatar_leg("LeftLeg", Vector3(-0.16, 0.53, 0), pants, boots)
