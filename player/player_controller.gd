@@ -20,14 +20,145 @@ var _skeleton: Skeleton3D
 var _bone_ids: Dictionary = {}
 var _animation_clock := 0.0
 var _model_root: Node3D
+var _avatar_root: Node3D
+var _avatar_body: Node3D
+var _left_arm: Node3D
+var _right_arm: Node3D
+var _left_leg: Node3D
+var _right_leg: Node3D
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_model_root = get_node_or_null("CharacterModel") as Node3D
 	_skeleton = _find_skeleton(_model_root)
+	_hide_imported_meshes(_model_root)
+	_build_stylized_avatar()
 	if _skeleton != null:
 		for bone_name in ["thigh_l", "thigh_r", "calf_l", "calf_r", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "spine_02", "Head"]:
 			_bone_ids[bone_name] = _skeleton.find_bone(bone_name)
+
+
+func _hide_imported_meshes(node: Node) -> void:
+	if node == null:
+		return
+	if node is MeshInstance3D:
+		(node as MeshInstance3D).visible = false
+	for child in node.get_children():
+		_hide_imported_meshes(child)
+
+func _avatar_material(color: Color, metallic: float = 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.metallic = metallic
+	m.roughness = 0.7
+	return m
+
+func _avatar_part(parent: Node3D, label: String, mesh: PrimitiveMesh, at: Vector3, scale_to: Vector3, material: Material) -> void:
+	var part := MeshInstance3D.new()
+	part.name = label
+	part.mesh = mesh
+	part.position = at
+	part.scale = scale_to
+	part.material_override = material
+	parent.add_child(part)
+
+func _build_stylized_avatar() -> void:
+	_avatar_root = Node3D.new()
+	_avatar_root.name = "StylizedCultivator"
+	add_child(_avatar_root)
+	var robe := _avatar_material(Color(0.035, 0.28, 0.32))
+	var trim := _avatar_material(Color(0.10, 0.48, 0.46))
+	var gold := _avatar_material(Color(0.84, 0.59, 0.22), 0.55)
+	var skin := _avatar_material(Color(0.76, 0.49, 0.35))
+	var hair := _avatar_material(Color(0.055, 0.045, 0.065))
+	var pants := _avatar_material(Color(0.12, 0.15, 0.21))
+	var boots := _avatar_material(Color(0.22, 0.13, 0.08))
+	var torso := CapsuleMesh.new()
+	torso.radius = 0.31
+	torso.height = 0.92
+	_avatar_part(_avatar_root, "JadeRobe", torso, Vector3(0, 1.08, 0), Vector3(1, 1, 0.78), robe)
+	var hem := CylinderMesh.new()
+	hem.top_radius = 0.25
+	hem.bottom_radius = 0.39
+	hem.height = 0.42
+	hem.radial_segments = 10
+	_avatar_part(_avatar_root, "RobeHem", hem, Vector3(0, 0.70, 0), Vector3.ONE, trim)
+	var belt := CylinderMesh.new()
+	belt.top_radius = 0.315
+	belt.bottom_radius = 0.315
+	belt.height = 0.09
+	belt.radial_segments = 12
+	_avatar_part(_avatar_root, "GoldBelt", belt, Vector3(0, 0.91, 0), Vector3(1, 1, 0.8), gold)
+	var head := SphereMesh.new()
+	head.radius = 0.235
+	head.height = 0.47
+	_avatar_part(_avatar_root, "Face", head, Vector3(0, 1.78, 0), Vector3(0.92, 1, 0.88), skin)
+	var cap := SphereMesh.new()
+	cap.radius = 0.245
+	cap.height = 0.30
+	_avatar_part(_avatar_root, "Hair", cap, Vector3(0, 1.94, 0.025), Vector3(1, 0.72, 0.96), hair)
+	var fringe := BoxMesh.new()
+	fringe.size = Vector3(0.32, 0.10, 0.12)
+	_avatar_part(_avatar_root, "HairFringe", fringe, Vector3(0, 1.86, -0.19), Vector3.ONE, hair)
+	for side in [-1.0, 1.0]:
+		var eye := SphereMesh.new()
+		eye.radius = 0.026
+		eye.height = 0.04
+		_avatar_part(_avatar_root, "JadeEye", eye, Vector3(side * 0.085, 1.79, -0.205), Vector3(1, 1, 0.5), gold)
+		var shoulder := SphereMesh.new()
+		shoulder.radius = 0.16
+		shoulder.height = 0.20
+		_avatar_part(_avatar_root, "GoldShoulder", shoulder, Vector3(side * 0.32, 1.37, 0), Vector3(1, 0.75, 0.9), gold)
+	_left_arm = _make_avatar_arm("LeftArm", Vector3(-0.36, 1.34, 0), skin, trim)
+	_right_arm = _make_avatar_arm("RightArm", Vector3(0.36, 1.34, 0), skin, trim)
+	_left_leg = _make_avatar_leg("LeftLeg", Vector3(-0.16, 0.53, 0), pants, boots)
+	_right_leg = _make_avatar_leg("RightLeg", Vector3(0.16, 0.53, 0), pants, boots)
+	_avatar_root.add_child(_left_arm)
+	_avatar_root.add_child(_right_arm)
+	_avatar_root.add_child(_left_leg)
+	_avatar_root.add_child(_right_leg)
+
+func _make_avatar_arm(label: String, at: Vector3, skin: Material, sleeve: Material) -> Node3D:
+	var pivot := Node3D.new()
+	pivot.name = label
+	pivot.position = at
+	var upper := CapsuleMesh.new()
+	upper.radius = 0.13
+	upper.height = 0.48
+	_avatar_part(pivot, "Sleeve", upper, Vector3(0, -0.18, 0), Vector3.ONE, sleeve)
+	var lower := CapsuleMesh.new()
+	lower.radius = 0.085
+	lower.height = 0.34
+	_avatar_part(pivot, "Forearm", lower, Vector3(0, -0.51, 0), Vector3.ONE, skin)
+	var hand := SphereMesh.new()
+	hand.radius = 0.09
+	hand.height = 0.16
+	_avatar_part(pivot, "Hand", hand, Vector3(0, -0.71, 0), Vector3.ONE, skin)
+	return pivot
+
+func _make_avatar_leg(label: String, at: Vector3, pants: Material, boots: Material) -> Node3D:
+	var pivot := Node3D.new()
+	pivot.name = label
+	pivot.position = at
+	var leg := CapsuleMesh.new()
+	leg.radius = 0.13
+	leg.height = 0.62
+	_avatar_part(pivot, "Trouser", leg, Vector3(0, -0.20, 0), Vector3.ONE, pants)
+	var boot := BoxMesh.new()
+	boot.size = Vector3(0.25, 0.17, 0.39)
+	_avatar_part(pivot, "Boot", boot, Vector3(0, -0.52, -0.075), Vector3.ONE, boots)
+	return pivot
+
+func _update_avatar_animation() -> void:
+	if _avatar_root == null:
+		return
+	var speed := Vector2(velocity.x, velocity.z).length()
+	var stride := sin(_animation_clock * 6.0) * clampf(speed / sprint_speed, 0.0, 1.0)
+	_left_arm.rotation.x = stride * 0.34
+	_right_arm.rotation.x = -stride * 0.34
+	_left_leg.rotation.x = -stride * 0.62
+	_right_leg.rotation.x = stride * 0.62
+	_avatar_root.position.y = sin(_animation_clock * 2.0) * (0.018 if speed < 0.35 else 0.035)
 
 func _apply_model_material(node: Node) -> void:
 	if node == null:
@@ -122,4 +253,5 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	_update_procedural_animation(delta)
+	_update_avatar_animation()
 	_mobile_jump = false
