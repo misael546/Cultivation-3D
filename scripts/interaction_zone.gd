@@ -10,9 +10,9 @@ func configure(game_ui: Control) -> void:
 func _on_body_entered(body: Node3D) -> void:
 	if body.is_in_group("player"):
 		if is_instance_valid(_game_ui) and _game_ui.has_method("set_near_parchment"):
-			_game_ui.set_near_parchment(true)
+			_game_ui.call("set_near_parchment", true)
 
 func _on_body_exited(body: Node3D) -> void:
 	if body.is_in_group("player"):
 		if is_instance_valid(_game_ui) and _game_ui.has_method("set_near_parchment"):
-			_game_ui.set_near_parchment(false)
+			_game_ui.call("set_near_parchment", false)
