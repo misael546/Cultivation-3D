@@ -15,6 +15,7 @@ var _look_previous := Vector2.ZERO
 
 func _ready() -> void:
 	set_process_input(true)
+	visible = OS.has_feature("mobile")
 	queue_redraw()
 
 func _input(event: InputEvent) -> void:
