@@ -140,6 +140,20 @@ func _build_stylized_avatar() -> void:
 	var sash := BoxMesh.new()
 	sash.size = Vector3(0.18, 0.46, 0.035)
 	_avatar_part(_avatar_root, "Sash", sash, Vector3(-0.24, 0.69, -0.12), Vector3.ONE, gold)
+	var back_emblem := TorusMesh.new()
+	back_emblem.inner_radius = 0.13
+	back_emblem.outer_radius = 0.17
+	var back_ring := MeshInstance3D.new()
+	back_ring.name = "OrderEmblemBack"
+	back_ring.mesh = back_emblem
+	back_ring.position = Vector3(0, 1.18, 0.255)
+	back_ring.rotation_degrees.x = 90.0
+	back_ring.material_override = gold
+	_avatar_root.add_child(back_ring)
+	var back_jade := SphereMesh.new()
+	back_jade.radius = 0.105
+	back_jade.height = 0.18
+	_avatar_part(_avatar_root, "BackJade", back_jade, Vector3(0, 1.18, 0.25), Vector3(1, 1, 0.55), _avatar_material(Color(0.12, 0.63, 0.52), 0.25))
 	_left_arm = _make_avatar_arm("LeftArm", Vector3(-0.36, 1.34, 0), skin, trim)
 	_right_arm = _make_avatar_arm("RightArm", Vector3(0.36, 1.34, 0), skin, trim)
 	_left_leg = _make_avatar_leg("LeftLeg", Vector3(-0.16, 0.53, 0), pants, boots)
