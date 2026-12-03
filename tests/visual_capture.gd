@@ -19,6 +19,20 @@ func _save_capture(path: String) -> void:
 	if result != OK:
 		_fail("Could not save PNG: %s (%s)" % [path, result])
 
+func _assert_character_visible(path: String) -> void:
+	var image := Image.load_from_file(path)
+	if image == null or image.is_empty():
+		_fail("Could not inspect character screenshot: " + path)
+		return
+	var teal_pixels := 0
+	for y in range(150, min(image.get_height(), 430)):
+		for x in range(380, min(image.get_width(), 580)):
+			var pixel := image.get_pixel(x, y)
+			if pixel.g > 0.27 and pixel.b > 0.25 and pixel.g > pixel.r * 1.35 and pixel.b > pixel.r * 1.25:
+				teal_pixels += 1
+	if teal_pixels < 200:
+		_fail("Cultivator avatar is not visibly rendered in %s (teal pixels: %d)." % [path, teal_pixels])
+
 func _capture_cave() -> void:
 	var save_manager := root.get_node_or_null("SaveManager")
 	if save_manager == null:
@@ -56,6 +70,9 @@ func _capture_cave() -> void:
 	await _save_capture("/tmp/cultivation-visuals/01-cave-main.png")
 	if has_meta("failed"):
 		return
+	_assert_character_visible("/tmp/cultivation-visuals/01-cave-main.png")
+	if has_meta("failed"):
+		return
 
 	var original_camera_position := player_camera.global_position
 	var original_camera_rotation := player_camera.global_rotation
@@ -66,6 +83,9 @@ func _capture_cave() -> void:
 	for frame in range(2):
 		await process_frame
 	await _save_capture("/tmp/cultivation-visuals/02-character-closeup.png")
+	if has_meta("failed"):
+		return
+	_assert_character_visible("/tmp/cultivation-visuals/02-character-closeup.png")
 	if has_meta("failed"):
 		return
 	player_camera.global_position = player.global_position + Vector3(3.2, 1.35, 0.0)
