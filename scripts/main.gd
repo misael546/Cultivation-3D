@@ -24,7 +24,7 @@ func _ready() -> void:
 	var controls := Control.new()
 	controls.name = "MobileControls"
 	controls.set_script(MOBILE_CONTROLS_SCRIPT)
-	controls.player = _player
+	controls.set("player", _player)
 	controls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mobile_layer.add_child(controls)
@@ -35,18 +35,18 @@ func _ready() -> void:
 	var game_ui := Control.new()
 	game_ui.name = "GameUI"
 	game_ui.set_script(GAME_UI_SCRIPT)
-	game_ui.player = _player
+	game_ui.set("player", _player)
 	game_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	game_ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui_layer.add_child(game_ui)
 	var parchment_zone := get_node("ParchmentInteractionZone") as Area3D
 	parchment_zone.body_entered.connect(func(body: Node3D) -> void:
 		if body.is_in_group("player"):
-			game_ui.set_near_parchment(true)
+			game_ui.call("set_near_parchment", true)
 	)
 	parchment_zone.body_exited.connect(func(body: Node3D) -> void:
 		if body.is_in_group("player"):
-			game_ui.set_near_parchment(false)
+			game_ui.call("set_near_parchment", false)
 	)
 	_apply_character_appearance(game_ui)
 
@@ -66,7 +66,7 @@ func _notification(what: int) -> void:
 
 func _apply_character_appearance(game_ui: Control) -> void:
 	if game_ui.has_method("_apply_character_appearance"):
-		game_ui._apply_character_appearance()
+		game_ui.call("_apply_character_appearance")
 
 func _build_environment() -> void:
 	var world_environment := WorldEnvironment.new()
