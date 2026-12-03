@@ -318,6 +318,7 @@ func _add_stalagmite(stalagmite_position: Vector3, height: float) -> void:
 func _add_rock(rock_position: Vector3, rock_scale: Vector3, rock_color: Color) -> void:
 	var rock := MeshInstance3D.new()
 	rock.name = "CaveRock"
+	rock.add_to_group("cave_rocks")
 	rock.position = rock_position
 	rock.scale = rock_scale
 	rock.rotation_degrees = Vector3(rock_position.z * 7.0, rock_position.x * 11.0, rock_position.z * 4.0)
@@ -333,6 +334,7 @@ func _add_rock(rock_position: Vector3, rock_scale: Vector3, rock_color: Color) -
 		for index in range(3):
 			var fragment := MeshInstance3D.new()
 			fragment.name = "RockDebris"
+			fragment.add_to_group("cave_rock_debris")
 			fragment.position = Vector3(rock_position.x + (float(index) - 1.0) * rock_scale.x * 0.42, 0.12, rock_position.z + rock_scale.z * 0.28)
 			fragment.scale = Vector3(0.18 + index * 0.035, 0.12 + index * 0.025, 0.16)
 			var fragment_mesh := SphereMesh.new()
@@ -370,6 +372,7 @@ func _add_cave_crystal(crystal_position: Vector3, crystal_color: Color) -> void:
 	for index in range(3):
 		var crystal := MeshInstance3D.new()
 		crystal.name = "SpiritCrystal"
+		crystal.add_to_group("cave_spirit_crystals")
 		var height: float = heights[index]
 		crystal.position = crystal_position + offsets[index] + Vector3(0.0, height * 0.5, 0.0)
 		crystal.rotation_degrees = Vector3(float(index - 1) * 5.0, float(index) * 31.0, float(index - 1) * 9.0)
