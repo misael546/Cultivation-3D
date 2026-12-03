@@ -17,6 +17,14 @@ func _ready() -> void:
 	_player.add_to_group("player")
 	_player.position = SaveManager.get_position() if SaveManager.has_character() else Vector3(0.0, 0.15, 2.0)
 	add_child(_player)
+	var character_fill := OmniLight3D.new()
+	character_fill.name = "CharacterFillLight"
+	character_fill.position = Vector3(0.0, 2.0, 2.2)
+	character_fill.light_color = Color(0.82, 0.90, 1.0)
+	character_fill.light_energy = 1.8
+	character_fill.omni_range = 7.0
+	character_fill.shadow_enabled = false
+	_player.add_child(character_fill)
 
 	var mobile_layer := CanvasLayer.new()
 	mobile_layer.name = "MobileHUD"
@@ -181,18 +189,22 @@ func _make_rock_material(base_color: Color) -> StandardMaterial3D:
 	var noise := FastNoiseLite.new()
 	noise.seed = 37
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
-	noise.frequency = 0.045
-	noise.fractal_octaves = 4
+	noise.frequency = 0.022
+	noise.fractal_octaves = 3
 	var texture := NoiseTexture2D.new()
 	texture.width = 256
 	texture.height = 256
 	texture.seamless = true
 	texture.noise = noise
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(0.62, 0.62, 0.62))
+	ramp.set_color(1, Color(0.94, 0.94, 0.94))
+	texture.color_ramp = ramp
 	var material := StandardMaterial3D.new()
 	material.albedo_color = base_color
 	material.albedo_texture = texture
 	material.roughness = 1.0
-	material.uv1_scale = Vector3(3.0, 3.0, 3.0)
+	material.uv1_scale = Vector3(2.0, 2.0, 2.0)
 	return material
 
 func _add_rock(rock_position: Vector3, rock_scale: Vector3, rock_color: Color) -> void:
