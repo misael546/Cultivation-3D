@@ -35,7 +35,7 @@ func rotate_camera_from_touch(delta: Vector2) -> void:
 	_rotate_camera(delta, touch_sensitivity)
 
 func _rotate_camera(delta: Vector2, sensitivity: float) -> void:
-	rotate_y(-delta.x * sensitivity)
+	camera_pivot.rotation.y -= delta.x * sensitivity
 	camera_pivot.rotation.x = clampf(camera_pivot.rotation.x - delta.y * sensitivity, deg_to_rad(-55), deg_to_rad(35))
 
 func _physics_process(delta: float) -> void:
@@ -46,8 +46,12 @@ func _physics_process(delta: float) -> void:
 
 	var keyboard_input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var input_vector := keyboard_input if keyboard_input.length() > 0.05 else _mobile_move
-	var forward := -global_basis.z
-	var right := global_basis.x
+	var forward := -camera_pivot.global_basis.z
+	forward.y = 0.0
+	forward = forward.normalized()
+	var right := camera_pivot.global_basis.x
+	right.y = 0.0
+	right = right.normalized()
 	var direction := (right * input_vector.x + forward * -input_vector.y).normalized()
 	var is_sprinting := Input.is_action_pressed("sprint") or _mobile_sprint
 	var target_speed := sprint_speed if is_sprinting else walk_speed
@@ -55,9 +59,6 @@ func _physics_process(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, target_velocity.x, acceleration * delta)
 	velocity.z = move_toward(velocity.z, target_velocity.z, acceleration * delta)
 
-	if direction.length() > 0.1:
-		var target_yaw := atan2(-direction.x, -direction.z)
-		rotation.y = lerp_angle(rotation.y, target_yaw, minf(1.0, 10.0 * delta))
 
 	move_and_slide()
 	_mobile_jump = false
