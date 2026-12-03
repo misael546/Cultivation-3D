@@ -100,6 +100,20 @@ func _build_stylized_avatar() -> void:
 	var fringe := BoxMesh.new()
 	fringe.size = Vector3(0.32, 0.10, 0.12)
 	_avatar_part(_avatar_root, "HairFringe", fringe, Vector3(0, 1.86, -0.19), Vector3.ONE, hair)
+	# Long, swept side locks and a fitted gold headband give the cultivator a clear silhouette.
+	for side in [-1.0, 1.0]:
+		var lock := CapsuleMesh.new()
+		lock.radius = 0.075
+		lock.height = 0.40
+		_avatar_part(_avatar_root, "LongHairLock", lock, Vector3(side * 0.205, 1.68, -0.015), Vector3(0.82, 1.0, 0.9), hair)
+	var headband := TorusMesh.new()
+	headband.inner_radius = 0.218
+	headband.outer_radius = 0.245
+	_avatar_part(_avatar_root, "GoldHeadband", headband, Vector3(0, 1.91, 0.005), Vector3(1.0, 0.42, 0.92), gold)
+	var forehead_jade := SphereMesh.new()
+	forehead_jade.radius = 0.045
+	forehead_jade.height = 0.07
+	_avatar_part(_avatar_root, "ForeheadJade", forehead_jade, Vector3(0, 1.91, -0.224), Vector3(1.0, 1.0, 0.55), _avatar_material(Color(0.12, 0.72, 0.59), 0.3))
 	for side in [-1.0, 1.0]:
 		var eye_white := SphereMesh.new()
 		eye_white.radius = 0.035
@@ -120,6 +134,18 @@ func _build_stylized_avatar() -> void:
 	nose.radius = 0.035
 	nose.height = 0.055
 	_avatar_part(_avatar_root, "Nose", nose, Vector3(0, 1.755, -0.22), Vector3(0.85, 1.0, 0.7), skin)
+	var mouth := BoxMesh.new()
+	mouth.size = Vector3(0.075, 0.012, 0.014)
+	_avatar_part(_avatar_root, "Mouth", mouth, Vector3(0, 1.695, -0.224), Vector3.ONE, _avatar_material(Color(0.30, 0.12, 0.10)))
+	for side in [-1.0, 1.0]:
+		var ear := SphereMesh.new()
+		ear.radius = 0.065
+		ear.height = 0.10
+		_avatar_part(_avatar_root, "Ear", ear, Vector3(side * 0.222, 1.77, -0.005), Vector3(0.72, 1.0, 0.75), skin)
+		var eye_glint := SphereMesh.new()
+		eye_glint.radius = 0.009
+		eye_glint.height = 0.012
+		_avatar_part(_avatar_root, "EyeGlint", eye_glint, Vector3(side * 0.078, 1.80, -0.251), Vector3.ONE, _avatar_material(Color(1.0, 0.96, 0.78)))
 	var hair_knot := SphereMesh.new()
 	hair_knot.radius = 0.11
 	hair_knot.height = 0.22
@@ -137,9 +163,49 @@ func _build_stylized_avatar() -> void:
 	var robe_trim := BoxMesh.new()
 	robe_trim.size = Vector3(0.035, 0.64, 0.025)
 	_avatar_part(_avatar_root, "RobeFrontTrim", robe_trim, Vector3(0.19, 1.02, -0.235), Vector3.ONE, gold)
+	# Layered crossed lapels, hem piping and a hanging sash break up the plain robe surface.
+	var lapel_left := BoxMesh.new()
+	lapel_left.size = Vector3(0.16, 0.66, 0.045)
+	var lapel_left_part := MeshInstance3D.new()
+	lapel_left_part.name = "CrossedRobeLapelLeft"
+	lapel_left_part.mesh = lapel_left
+	lapel_left_part.position = Vector3(-0.105, 1.20, -0.245)
+	lapel_left_part.rotation_degrees.z = -24.0
+	lapel_left_part.material_override = trim
+	_avatar_root.add_child(lapel_left_part)
+	var lapel_right := BoxMesh.new()
+	lapel_right.size = Vector3(0.14, 0.60, 0.05)
+	var lapel_right_part := MeshInstance3D.new()
+	lapel_right_part.name = "CrossedRobeLapelRight"
+	lapel_right_part.mesh = lapel_right
+	lapel_right_part.position = Vector3(0.105, 1.19, -0.252)
+	lapel_right_part.rotation_degrees.z = 24.0
+	lapel_right_part.material_override = robe
+	_avatar_root.add_child(lapel_right_part)
+	var hem_piping := TorusMesh.new()
+	hem_piping.inner_radius = 0.365
+	hem_piping.outer_radius = 0.385
+	_avatar_part(_avatar_root, "GoldRobeHem", hem_piping, Vector3(0, 0.49, 0), Vector3(1.0, 0.42, 0.88), gold)
 	var sash := BoxMesh.new()
 	sash.size = Vector3(0.18, 0.46, 0.035)
 	_avatar_part(_avatar_root, "Sash", sash, Vector3(-0.24, 0.69, -0.12), Vector3.ONE, gold)
+	var sash_tail := BoxMesh.new()
+	sash_tail.size = Vector3(0.12, 0.55, 0.045)
+	var sash_tail_part := MeshInstance3D.new()
+	sash_tail_part.name = "FlowingSashTail"
+	sash_tail_part.mesh = sash_tail
+	sash_tail_part.position = Vector3(-0.30, 0.43, -0.20)
+	sash_tail_part.rotation_degrees.z = -12.0
+	sash_tail_part.material_override = gold
+	_avatar_root.add_child(sash_tail_part)
+	var belt_pouch := SphereMesh.new()
+	belt_pouch.radius = 0.105
+	belt_pouch.height = 0.17
+	_avatar_part(_avatar_root, "CultivationPouch", belt_pouch, Vector3(0.28, 0.88, -0.15), Vector3(1.0, 0.82, 0.65), _avatar_material(Color(0.28, 0.16, 0.09)))
+	var pouch_seal := SphereMesh.new()
+	pouch_seal.radius = 0.035
+	pouch_seal.height = 0.05
+	_avatar_part(_avatar_root, "PouchJadeSeal", pouch_seal, Vector3(0.28, 0.89, -0.218), Vector3.ONE, _avatar_material(Color(0.12, 0.70, 0.57), 0.25))
 	var back_emblem := TorusMesh.new()
 	back_emblem.inner_radius = 0.13
 	back_emblem.outer_radius = 0.17
@@ -175,6 +241,11 @@ func _make_avatar_arm(label: String, at: Vector3, skin: Material, sleeve: Materi
 	lower.radius = 0.085
 	lower.height = 0.34
 	_avatar_part(pivot, "Forearm", lower, Vector3(0, -0.51, 0), Vector3.ONE, skin)
+	var cuff := CylinderMesh.new()
+	cuff.top_radius = 0.105
+	cuff.bottom_radius = 0.105
+	cuff.height = 0.075
+	_avatar_part(pivot, "GoldWristCuff", cuff, Vector3(0, -0.43, 0), Vector3.ONE, _avatar_material(Color(0.78, 0.52, 0.18), 0.35))
 	var hand := SphereMesh.new()
 	hand.radius = 0.09
 	hand.height = 0.16
@@ -189,6 +260,11 @@ func _make_avatar_leg(label: String, at: Vector3, pants: Material, boots: Materi
 	leg.radius = 0.13
 	leg.height = 0.62
 	_avatar_part(pivot, "Trouser", leg, Vector3(0, -0.20, 0), Vector3.ONE, pants)
+	var boot_cuff := CylinderMesh.new()
+	boot_cuff.top_radius = 0.14
+	boot_cuff.bottom_radius = 0.14
+	boot_cuff.height = 0.11
+	_avatar_part(pivot, "BootGoldTrim", boot_cuff, Vector3(0, -0.42, 0), Vector3.ONE, _avatar_material(Color(0.72, 0.48, 0.18), 0.25))
 	var boot := BoxMesh.new()
 	boot.size = Vector3(0.25, 0.17, 0.39)
 	_avatar_part(pivot, "Boot", boot, Vector3(0, -0.52, -0.075), Vector3.ONE, boots)
