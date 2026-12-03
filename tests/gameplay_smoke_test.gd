@@ -11,6 +11,17 @@ func _find_mesh_instances(node: Node) -> Array[MeshInstance3D]:
 		found.append_array(_find_mesh_instances(child))
 	return found
 
+func _find_skeleton(node: Node) -> Skeleton3D:
+	if node == null:
+		return null
+	if node is Skeleton3D:
+		return node
+	for child in node.get_children():
+		var result := _find_skeleton(child)
+		if result != null:
+			return result
+	return null
+
 func _fail(message: String) -> void:
 	push_error("GAMEPLAY SMOKE TEST: " + message)
 	quit(1)
@@ -48,6 +59,16 @@ func _run_smoke_test() -> void:
 	var visual_meshes := _find_mesh_instances(visual_root)
 	if visual_meshes.is_empty():
 		_fail("Humanoid model has no visible mesh instances.")
+		return
+	var skeleton := _find_skeleton(visual_root)
+	if skeleton == null or skeleton.find_bone("upperarm_l") < 0 or skeleton.find_bone("thigh_l") < 0:
+		_fail("Humanoid skeleton is missing expected arm or leg bones.")
+		return
+	for frame in range(3):
+		await physics_frame
+	var left_arm_pose := skeleton.get_bone_pose_rotation(skeleton.find_bone("upperarm_l"))
+	if left_arm_pose.is_equal_approx(Quaternion.IDENTITY):
+		_fail("Procedural idle pose did not lower the humanoid arms.")
 		return
 
 	var target := player.global_position + Vector3(0.0, 1.0, 0.0)
