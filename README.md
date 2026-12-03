@@ -4,9 +4,10 @@ RPG de cultivación espiritual en tercera persona, diseñado primero para Androi
 
 ## Prototipo implementado
 
-- Escena de cueva privada construida con geometría provisional.
+- Escena de cueva privada con iluminación cálida, cristales espirituales luminosos y salida enmarcada; la geometría sigue siendo provisional.
 - Personaje provisional con colisión física.
-- Cámara orbital de tercera persona con control táctil y ratón.
+- Cámara orbital de tercera persona corregida para mirar al personaje; control táctil en Android y ratón en PC.
+- Orientación horizontal en Android; los controles táctiles se ocultan durante las pruebas de escritorio.
 - Movimiento relativo a la cámara, joystick, salto y carrera.
 - Creación inicial de personaje: nombre y camino de Luz u Oscuridad.
 - Guardado local en `user://cultivation_save.json`.
@@ -50,4 +51,4 @@ Los recursos gráficos definitivos se incorporarán desde paquetes externos con 
 
 ## Verificación
 
-GitHub Actions incluye una comprobación headless con Godot 4.3 que importa el proyecto, analiza los scripts y arranca la escena principal. La primera ejecución detectó un error de inferencia de tipo en el inventario; ya está corregido y el flujo ahora está configurado para fallar cuando encuentre errores de script o de ejecución. La versión corregida aún necesita una nueva ejecución confirmatoria y, además, una prueba visual en Godot y controles táctiles en un dispositivo Android. No se afirma que exista una compilación APK ni una prueba física en dispositivo.
+GitHub Actions incluye una comprobación headless con Godot 4.3 que importa el proyecto, analiza los scripts y arranca la escena principal. La importación de scripts ya pasa. La ejecución headless anterior detectó errores del renderer al inicializar mallas primitivas; se corrigió el orden de creación de las mallas y materiales. La versión con esa corrección aún necesita una nueva ejecución confirmatoria y, además, una prueba visual en Godot y controles táctiles en un dispositivo Android. No se afirma que exista una compilación APK ni una prueba física en dispositivo.
