@@ -7,6 +7,7 @@ const GAME_UI_SCRIPT: Script = preload("res://ui/game_ui.gd")
 
 var _player: CharacterBody3D
 var _save_elapsed := 0.0
+static var _shared_rock_texture: NoiseTexture2D
 
 func _ready() -> void:
 	_build_environment()
@@ -109,6 +110,16 @@ func _build_cave() -> void:
 	_add_rock(Vector3(6.25, 1.45, -5.9), Vector3(0.95, 1.0, 1.1), Color(0.26, 0.25, 0.28))
 	_add_rock(Vector3(-6.2, 0.55, 2.8), Vector3(1.25, 1.15, 1.7), Color(0.24, 0.24, 0.28))
 	_add_rock(Vector3(6.2, 0.5, 3.5), Vector3(1.4, 1.0, 1.3), Color(0.20, 0.21, 0.25))
+	_add_rock(Vector3(-5.8, 0.28, -2.8), Vector3(0.55, 0.38, 0.82), Color(0.29, 0.27, 0.25))
+	_add_rock(Vector3(-6.0, 0.32, 0.2), Vector3(0.72, 0.42, 0.48), Color(0.23, 0.24, 0.28))
+	_add_rock(Vector3(5.9, 0.30, -3.1), Vector3(0.58, 0.40, 0.78), Color(0.24, 0.23, 0.27))
+	_add_rock(Vector3(6.0, 0.24, 1.2), Vector3(0.64, 0.34, 0.52), Color(0.27, 0.25, 0.24))
+	_add_rock(Vector3(-5.9, 0.30, 6.0), Vector3(0.72, 0.38, 0.54), Color(0.22, 0.23, 0.27))
+	_add_rock(Vector3(5.8, 0.34, 6.2), Vector3(0.65, 0.42, 0.72), Color(0.25, 0.23, 0.25))
+	_add_stalagmite(Vector3(-4.7, 0.0, -7.1), 1.0)
+	_add_stalagmite(Vector3(4.4, 0.0, -7.0), 0.82)
+	_add_stalagmite(Vector3(-4.8, 0.0, 6.8), 0.75)
+	_add_stalagmite(Vector3(4.8, 0.0, 6.9), 0.92)
 	_add_stalactite(Vector3(-3.6, 3.75, -5.8), 0.75)
 	_add_stalactite(Vector3(2.8, 3.8, -6.5), 0.95)
 	_add_stalactite(Vector3(-5.3, 3.75, 2.0), 0.65)
@@ -186,26 +197,41 @@ func _add_box(node_name: String, box_position: Vector3, box_size: Vector3, color
 	add_child(body)
 
 func _make_rock_material(base_color: Color) -> StandardMaterial3D:
-	var noise := FastNoiseLite.new()
-	noise.seed = 37
-	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
-	noise.frequency = 0.022
-	noise.fractal_octaves = 3
-	var texture := NoiseTexture2D.new()
-	texture.width = 256
-	texture.height = 256
-	texture.seamless = true
-	texture.noise = noise
-	var ramp := Gradient.new()
-	ramp.set_color(0, Color(0.62, 0.62, 0.62))
-	ramp.set_color(1, Color(0.94, 0.94, 0.94))
-	texture.color_ramp = ramp
+	if _shared_rock_texture == null:
+		var noise := FastNoiseLite.new()
+		noise.seed = 37
+		noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+		noise.frequency = 0.065
+		noise.fractal_octaves = 4
+		var texture := NoiseTexture2D.new()
+		texture.width = 512
+		texture.height = 512
+		texture.seamless = true
+		texture.noise = noise
+		var ramp := Gradient.new()
+		ramp.set_color(0, Color(0.42, 0.42, 0.42))
+		ramp.set_color(1, Color(1.0, 1.0, 1.0))
+		texture.color_ramp = ramp
+		_shared_rock_texture = texture
 	var material := StandardMaterial3D.new()
 	material.albedo_color = base_color
-	material.albedo_texture = texture
+	material.albedo_texture = _shared_rock_texture
 	material.roughness = 1.0
-	material.uv1_scale = Vector3(2.0, 2.0, 2.0)
+	material.uv1_scale = Vector3(3.0, 3.0, 3.0)
 	return material
+
+func _add_stalagmite(stalagmite_position: Vector3, height: float) -> void:
+	var stalagmite := MeshInstance3D.new()
+	stalagmite.name = "CaveStalagmite"
+	stalagmite.position = stalagmite_position + Vector3(0.0, height * 0.5, 0.0)
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.0
+	mesh.bottom_radius = 0.32
+	mesh.height = height
+	mesh.radial_segments = 7
+	stalagmite.mesh = mesh
+	mesh.material = _make_rock_material(Color(0.24, 0.23, 0.25))
+	add_child(stalagmite)
 
 func _add_rock(rock_position: Vector3, rock_scale: Vector3, rock_color: Color) -> void:
 	var rock := MeshInstance3D.new()
