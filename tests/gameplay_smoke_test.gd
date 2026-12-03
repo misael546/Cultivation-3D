@@ -44,6 +44,13 @@ func _run_smoke_test() -> void:
 		_fail("Camera is not aimed toward the player.")
 		return
 
+	var camera_pivot := player.get_node("CameraPivot") as Node3D
+	var previous_yaw := camera_pivot.rotation.y
+	player.call("rotate_camera_from_touch", Vector2(80.0, 0.0))
+	if is_equal_approx(camera_pivot.rotation.y, previous_yaw):
+		_fail("Touch camera rotation did not change the camera angle.")
+		return
+
 	var start_z := player.global_position.z
 	player.call("set_mobile_input", Vector2(0.0, -1.0), false, false)
 	for frame in range(30):
@@ -51,6 +58,26 @@ func _run_smoke_test() -> void:
 	player.call("set_mobile_input", Vector2.ZERO, false, false)
 	if player.global_position.z >= start_z - 0.2:
 		_fail("Forward mobile input did not move the player.")
+		return
+	if not player.is_on_floor():
+		_fail("Player did not remain grounded while walking on the cave floor.")
+		return
+
+	player.call("set_mobile_input", Vector2.ZERO, true, false)
+	await physics_frame
+	player.call("set_mobile_input", Vector2.ZERO, false, false)
+	if player.velocity.y < 0.5:
+		_fail("Mobile jump input did not launch the player.")
+		return
+
+	player.global_position = Vector3(0.0, 0.15, 2.0)
+	player.velocity = Vector3.ZERO
+	player.call("set_mobile_input", Vector2(0.0, -1.0), false, true)
+	for frame in range(30):
+		await physics_frame
+	player.call("set_mobile_input", Vector2.ZERO, false, false)
+	if Vector2(player.velocity.x, player.velocity.z).length() < 5.0:
+		_fail("Mobile sprint input did not reach sprint speed.")
 		return
 
 	player.velocity = Vector3.ZERO
