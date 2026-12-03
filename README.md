@@ -64,9 +64,9 @@ Los recursos gráficos definitivos se incorporarán desde paquetes externos con 
 GitHub Actions valida el proyecto con Godot 4.3:
 - Importa el proyecto y analiza los scripts.
 - Arranca la escena principal sin errores del renderer.
-- Ejecuta `tests/gameplay_smoke_test.gd`: comprueba la escena, la cámara, el movimiento mediante la entrada móvil y la activación/desactivación del mercado al entrar y salir de su zona.
-- Ejecuta `tests/visual_capture.gd` con Xvfb y renderizado por software, y guarda una captura de 640 × 360 como artefacto `cave-visual-capture`.
+- Ejecuta `tests/gameplay_smoke_test.gd`: comprueba el modelo humanoide y su pose, cámara, movimiento, carrera, salto, colisiones de salida y paredes, activación del pergamino, meditación, compras, consumo de píldoras, avance de reino y restauración del guardado local.
+- Ejecuta `tests/visual_capture.gd` con Xvfb y renderizado OpenGL por software; genera seis capturas PNG de 960 × 540: cueva, primer plano del personaje, cámara girada, mercado, inventario y controles móviles. Se publican como artefacto `cave-visual-capture` en GitHub Actions.
 
-La última ejecución confirmada pasó las cuatro etapas. La captura también permitió revisar visualmente la iluminación y el material del personaje; se aumentó la luz ambiental y se hizo más visible el cultivador.
+Última ejecución confirmada: [GitHub Actions #59](https://github.com/misael546/Cultivation-3D/actions/runs/47041818315), con importación, arranque, pruebas de jugabilidad y capturas visuales completadas correctamente. La captura automática confirma que las escenas se renderizan y quedan guardadas como artefactos; aún falta inspeccionar el resultado en un teléfono real.
 
-Pendiente: probar los gestos táctiles y el rendimiento en un teléfono Android real, crear un APK independiente e integrar los modelos 3D definitivos. La cueva y el personaje siguen siendo un prototipo visual provisional, no el arte final.
+Pendiente: probar gestos táctiles y rendimiento en Android real, crear un APK independiente e integrar los modelos 3D definitivos. La cueva y el personaje siguen siendo un prototipo visual provisional, no el arte final.
