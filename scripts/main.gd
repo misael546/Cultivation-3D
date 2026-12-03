@@ -139,6 +139,13 @@ func _build_cave() -> void:
 	_add_cave_crystal(Vector3(-5.2, 0.0, -5.4), Color(0.20, 0.72, 1.0))
 	_add_cave_crystal(Vector3(5.0, 0.0, -5.0), Color(0.62, 0.30, 1.0))
 	_add_cave_crystal(Vector3(-5.4, 0.0, 4.5), Color(0.20, 0.72, 1.0))
+	_add_cave_crystal(Vector3(-4.75, 0.0, -5.55), Color(0.25, 0.78, 1.0))
+	_add_cave_crystal(Vector3(5.55, 0.0, -4.85), Color(0.68, 0.34, 1.0))
+	_add_cave_crystal(Vector3(-5.85, 0.0, 4.9), Color(0.18, 0.62, 0.92))
+	_add_glow_mushroom(Vector3(-4.1, 0.0, -2.8), Color(0.28, 0.86, 0.72))
+	_add_glow_mushroom(Vector3(4.2, 0.0, -2.0), Color(0.60, 0.45, 1.0))
+	_add_glow_mushroom(Vector3(-4.2, 0.0, 5.2), Color(0.30, 0.76, 0.92))
+	_add_glow_mushroom(Vector3(4.6, 0.0, 5.7), Color(0.52, 0.42, 0.90))
 	_add_torch(Vector3(-5.7, 2.3, -1.0))
 	_add_torch(Vector3(5.7, 2.3, -1.0))
 	_add_torch(Vector3(-5.7, 2.3, 6.0))
@@ -263,7 +270,7 @@ float fbm(vec2 p) {
 	return v;
 }
 void fragment() {
-	vec2 p = UV * 18.0;
+	vec2 p = UV * 24.0;
 	vec2 cell = floor(p);
 	vec2 local = fract(p);
 	float nearest = 10.0;
@@ -282,11 +289,11 @@ void fragment() {
 			}
 		}
 	}
-	float seams = smoothstep(0.018, 0.052, second - nearest);
+	float seams = smoothstep(0.012, 0.032, second - nearest);
 	float grain = fbm(p * 2.8);
 	float fleck = noise2(p * 31.0) * 0.12;
 	vec3 stone = base_color.rgb * mix(0.72, 1.16, grain + fleck);
-	ALBEDO = stone * mix(0.42, 1.0, seams);
+	ALBEDO = stone * mix(0.78, 1.0, seams);
 	ROUGHNESS = 0.96;
 }
 """
@@ -361,6 +368,39 @@ func _add_cave_crystal(crystal_position: Vector3, crystal_color: Color) -> void:
 	glow.light_energy = 1.15
 	glow.omni_range = 6.0
 	add_child(glow)
+
+
+func _add_glow_mushroom(mushroom_position: Vector3, glow_color: Color) -> void:
+	for index in range(3):
+		var stem := MeshInstance3D.new()
+		stem.name = "SpiritMushroomStem"
+		var stem_mesh := CylinderMesh.new()
+		stem_mesh.top_radius = 0.045
+		stem_mesh.bottom_radius = 0.07
+		stem_mesh.height = 0.28 + float(index % 2) * 0.08
+		stem.mesh = stem_mesh
+		stem.position = mushroom_position + Vector3(float(index - 1) * 0.18, stem_mesh.height * 0.5, 0.0)
+		var stem_material := StandardMaterial3D.new()
+		stem_material.albedo_color = Color(0.32, 0.39, 0.36)
+		stem_mesh.material = stem_material
+		add_child(stem)
+		var cap := MeshInstance3D.new()
+		cap.name = "SpiritMushroomCap"
+		var cap_mesh := SphereMesh.new()
+		cap_mesh.radius = 0.15
+		cap_mesh.height = 0.13
+		cap_mesh.radial_segments = 8
+		cap_mesh.rings = 4
+		cap.mesh = cap_mesh
+		cap.position = stem.position + Vector3(0.0, stem_mesh.height * 0.48, 0.0)
+		cap.scale = Vector3(1.0, 0.58, 1.0)
+		var cap_material := StandardMaterial3D.new()
+		cap_material.albedo_color = glow_color
+		cap_material.emission_enabled = true
+		cap_material.emission = glow_color * 0.75
+		cap_material.roughness = 0.35
+		cap_mesh.material = cap_material
+		add_child(cap)
 
 func _add_torch(torch_position: Vector3) -> void:
 	var mount := MeshInstance3D.new()
