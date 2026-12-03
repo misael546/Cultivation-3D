@@ -6,6 +6,9 @@ La dirección visual propuesta es fantasía oriental estilizada. Estos paquetes 
 
 | Uso | Recurso | Enlace | Datos verificados |
 |---|---|---|---|
+| Geometría de cueva | Modular Cave Kit — Kenney | https://kenney.nl/assets/modular-cave-kit | 40 piezas modulares 3D; licencia CC0. Pendiente de descargar e integrar. |
+| Uso | Recurso | Enlace | Datos verificados |
+|---|---|---|---|
 | Personaje base | Universal Base Characters | https://quaternius.com/packs/universalbasecharacters.html | 6 modelos humanoides, 20 peinados, rig humanoide, glTF/FBX, CC0. |
 | Ropa | Modular Character Outfits - Fantasy | https://quaternius.com/packs/modularcharacteroutfitsfantasy.html | 12 conjuntos, 62 piezas modulares, 3 variantes de textura por conjunto, rig humanoide, CC0. |
 | Animaciones | Universal Animation Library 2 | https://quaternius.com/packs/universalanimationlibrary2.html | 130+ animaciones, combos cuerpo a cuerpo, parkour, agricultura y pesca; compatible con Godot, CC0. |
