@@ -24,8 +24,6 @@ func _ready() -> void:
 		if is_instance_valid(player):
 			player.set_physics_process(false)
 		_show_creation()
-	else:
-		_apply_character_appearance()
 	_update_hud()
 
 func _process(delta: float) -> void:
@@ -118,22 +116,9 @@ func _show_creation() -> void:
 		_creation_panel = null
 		if is_instance_valid(player):
 			player.set_physics_process(true)
-		_apply_character_appearance()
 		_update_hud()
 	)
 	layout.add_child(create_button)
-
-func _apply_character_appearance() -> void:
-	if not is_instance_valid(player):
-		return
-	var visual := player.get_node_or_null("BodyVisual") as MeshInstance3D
-	if visual == null:
-		return
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.55, 0.78, 1.0) if SaveManager.data.get("cultivation_path", "light") == "light" else Color(0.48, 0.30, 0.62)
-	material.metallic = 0.12
-	material.roughness = 0.5
-	visual.material_override = material
 
 func _toggle_meditation() -> void:
 	if not SaveManager.has_character() or market_open:
