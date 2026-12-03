@@ -19,6 +19,7 @@ func create_character(character_name: String, cultivation_path: String) -> void:
 		"qi_max": 100.0,
 		"spirit_stones": 500,
 		"realm": "Mortal",
+		"realm_index": 0,
 		"position": [0.0, 0.15, 2.0],
 		"inventory": {"Qi Pill": 2, "Spirit Herb": 3},
 		"cave_level": 1
@@ -73,3 +74,30 @@ func get_position() -> Vector3:
 
 func set_position(value: Vector3) -> void:
 	data["position"] = [value.x, value.y, value.z]
+
+func consume_item(item_id: String, quantity: int = 1) -> bool:
+	var inventory: Dictionary = data.get("inventory", {})
+	if quantity <= 0 or int(inventory.get(item_id, 0)) < quantity:
+		return false
+	inventory[item_id] = int(inventory.get(item_id, 0)) - quantity
+	data["inventory"] = inventory
+	if item_id == "Qi Pill":
+		data["qi"] = minf(float(data.get("qi", 0.0)) + 35.0, float(data.get("qi_max", 100.0)))
+	save_game()
+	return true
+
+func attempt_breakthrough() -> bool:
+	var current_qi := float(data.get("qi", 0.0))
+	var required_qi := float(data.get("qi_max", 100.0))
+	if current_qi < required_qi:
+		return false
+	var realms := ["Mortal", "Body Refinement", "Qi Gathering", "Foundation Establishment", "Spiritual Core", "Nascent Soul", "Divine Transformation", "Celestial Ascension"]
+	var next_index := int(data.get("realm_index", 0)) + 1
+	if next_index >= realms.size():
+		return false
+	data["realm_index"] = next_index
+	data["realm"] = realms[next_index]
+	data["qi"] = 0.0
+	data["qi_max"] = required_qi * 1.6
+	save_game()
+	return true
