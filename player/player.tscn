@@ -1,5 +1,7 @@
 [gd_scene load_steps=4 format=3]
 
+; The GLB supplies the visible humanoid mesh and 65-bone armature.
+
 [ext_resource type="Script" path="res://player/player_controller.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/characters/quaternius_superhero_male.glb" id="2"]
 
