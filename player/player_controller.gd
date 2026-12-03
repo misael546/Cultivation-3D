@@ -69,7 +69,11 @@ func _update_procedural_animation(delta: float) -> void:
 	var stride_speed := 8.5 if sprinting else 6.0
 	var stride := sin(_animation_clock * stride_speed) * blend
 	var idle_breath := sin(_animation_clock * 1.8) * 0.025
-	# Keep the imported arm rest pose stable; animate locomotion through the legs and torso.
+	# Convert the shoulder swing to the humanoid rig's local X axis.
+	_set_bone_angle("upperarm_l", Vector3.LEFT, 1.18 - stride * 0.22)
+	_set_bone_angle("upperarm_r", Vector3.RIGHT, -1.18 + stride * 0.22)
+	_set_bone_angle("lowerarm_l", Vector3.BACK, -0.12 - absf(stride) * 0.12)
+	_set_bone_angle("lowerarm_r", Vector3.BACK, 0.12 + absf(stride) * 0.12)
 	_set_bone_angle("thigh_l", Vector3.RIGHT, stride * 0.48)
 	_set_bone_angle("thigh_r", Vector3.RIGHT, -stride * 0.48)
 	_set_bone_angle("calf_l", Vector3.RIGHT, maxf(0.0, -stride) * 0.5)
