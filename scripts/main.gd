@@ -48,7 +48,7 @@ func _ready() -> void:
 		if body.is_in_group("player"):
 			game_ui.set_near_parchment(false)
 	)
-		_apply_character_appearance(game_ui)
+	_apply_character_appearance(game_ui)
 
 func _process(delta: float) -> void:
 	if SaveManager.has_character() and is_instance_valid(_player):
