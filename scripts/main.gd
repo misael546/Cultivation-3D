@@ -116,7 +116,7 @@ func _build_fixed_parchment() -> void:
 	pedestal_mesh.mesh = pedestal
 	var stone_material := StandardMaterial3D.new()
 	stone_material.albedo_color = Color(0.27, 0.25, 0.22)
-	pedestal_mesh.material_override = stone_material
+	pedestal.material = stone_material
 	stand.add_child(pedestal_mesh)
 	var pedestal_collision := CollisionShape3D.new()
 	var pedestal_shape := CylinderShape3D.new()
@@ -134,7 +134,7 @@ func _build_fixed_parchment() -> void:
 	scroll_material.albedo_color = Color(0.78, 0.62, 0.34)
 	scroll_material.emission_enabled = true
 	scroll_material.emission = Color(0.18, 0.10, 0.025)
-	scroll.material_override = scroll_material
+	scroll_mesh.material = scroll_material
 	stand.add_child(scroll)
 	add_child(stand)
 
@@ -160,7 +160,7 @@ func _add_box(node_name: String, box_position: Vector3, box_size: Vector3, color
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	material.roughness = 0.95
-	mesh_instance.material_override = material
+	mesh.material = material
 	body.add_child(mesh_instance)
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
@@ -184,7 +184,7 @@ func _add_cave_crystal(crystal_position: Vector3, crystal_color: Color) -> void:
 	crystal_material.emission_enabled = true
 	crystal_material.emission = crystal_color * 0.55
 	crystal_material.roughness = 0.25
-	crystal.material_override = crystal_material
+	crystal_mesh.material = crystal_material
 	add_child(crystal)
 	var glow := OmniLight3D.new()
 	glow.position = crystal_position + Vector3(0.0, 1.0, 0.0)
@@ -205,7 +205,7 @@ func _add_torch(torch_position: Vector3) -> void:
 	lantern_material.albedo_color = Color(1.0, 0.55, 0.20)
 	lantern_material.emission_enabled = true
 	lantern_material.emission = Color(1.0, 0.32, 0.08) * 1.5
-	torch.material_override = lantern_material
+	lantern_mesh.material = lantern_material
 	add_child(torch)
 	var light := OmniLight3D.new()
 	light.position = torch_position
@@ -228,7 +228,7 @@ func _add_exit_barrier() -> void:
 	barrier_material.emission_enabled = true
 	barrier_material.emission = Color(0.06, 0.28, 0.65) * 0.65
 	barrier_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	barrier_mesh.material_override = barrier_material
+	plane.material = barrier_material
 	barrier.add_child(barrier_mesh)
 	var barrier_collision := CollisionShape3D.new()
 	var barrier_shape := BoxShape3D.new()
