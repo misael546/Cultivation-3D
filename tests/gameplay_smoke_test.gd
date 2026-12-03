@@ -88,6 +88,14 @@ func _run_smoke_test() -> void:
 	player.call("set_mobile_input", Vector2(0.0, -1.0), false, false)
 	for frame in range(30):
 		await physics_frame
+	var left_thigh := skeleton.find_bone("thigh_l")
+	var gait_pose_a := skeleton.get_bone_pose_rotation(left_thigh)
+	for frame in range(8):
+		await physics_frame
+	var gait_pose_b := skeleton.get_bone_pose_rotation(left_thigh)
+	if gait_pose_a.is_equal_approx(gait_pose_b):
+		_fail("Walking did not animate the humanoid leg bones.")
+		return
 	player.call("set_mobile_input", Vector2.ZERO, false, false)
 	if player.global_position.z >= start_z - 0.2:
 		_fail("Forward mobile input did not move the player.")
