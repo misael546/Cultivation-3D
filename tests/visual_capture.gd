@@ -4,6 +4,7 @@ func _initialize() -> void:
 	call_deferred("_capture_cave")
 
 func _fail(message: String) -> void:
+	set_meta("failed", true)
 	push_error("VISUAL CAPTURE: " + message)
 	quit(1)
 
@@ -45,10 +46,29 @@ func _capture_cave() -> void:
 	if has_meta("failed"):
 		return
 
+	var player_camera := player.get_node_or_null("CameraPivot/Camera3D") as Camera3D
+	if player_camera == null:
+		_fail("Player camera is missing.")
+		return
+	var original_camera_position := player_camera.position
+	var original_camera_rotation := player_camera.rotation
+	var original_camera_fov := player_camera.fov
+	player_camera.position = Vector3(0.0, 0.1, 2.7)
+	player_camera.rotation_degrees = Vector3(-8.0, 0.0, 0.0)
+	player_camera.fov = 50.0
+	for frame in range(2):
+		await process_frame
+	await _save_capture("/tmp/cultivation-visuals/02-character-closeup.png")
+	if has_meta("failed"):
+		return
+	player_camera.position = original_camera_position
+	player_camera.rotation = original_camera_rotation
+	player_camera.fov = original_camera_fov
+
 	player.call("rotate_camera_from_touch", Vector2(220.0, -30.0))
 	for frame in range(2):
 		await process_frame
-	await _save_capture("/tmp/cultivation-visuals/02-cave-rotated.png")
+	await _save_capture("/tmp/cultivation-visuals/03-cave-rotated.png")
 	if has_meta("failed"):
 		return
 
@@ -56,7 +76,7 @@ func _capture_cave() -> void:
 	game_ui.call("_toggle_market")
 	for frame in range(2):
 		await process_frame
-	await _save_capture("/tmp/cultivation-visuals/03-market-panel.png")
+	await _save_capture("/tmp/cultivation-visuals/04-market-panel.png")
 	if has_meta("failed"):
 		return
 
@@ -64,7 +84,7 @@ func _capture_cave() -> void:
 	game_ui.call("_toggle_inventory")
 	for frame in range(2):
 		await process_frame
-	await _save_capture("/tmp/cultivation-visuals/04-inventory-panel.png")
+	await _save_capture("/tmp/cultivation-visuals/05-inventory-panel.png")
 	if has_meta("failed"):
 		return
 
@@ -77,9 +97,9 @@ func _capture_cave() -> void:
 	mobile_controls.queue_redraw()
 	for frame in range(2):
 		await process_frame
-	await _save_capture("/tmp/cultivation-visuals/05-mobile-controls.png")
+	await _save_capture("/tmp/cultivation-visuals/06-mobile-controls.png")
 	if has_meta("failed"):
 		return
 
-	print("VISUAL CAPTURE PASSED: cave, rotated camera, market, inventory and mobile controls (960x540).")
+	print("VISUAL CAPTURE PASSED: cave, character close-up, rotated camera, market, inventory and mobile controls (960x540).")
 	quit(0)
