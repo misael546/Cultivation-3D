@@ -69,10 +69,10 @@ func _update_procedural_animation(delta: float) -> void:
 	var stride := sin(_animation_clock * stride_speed) * blend
 	var idle_breath := sin(_animation_clock * 1.8) * 0.025
 	# Convert the shoulder swing to the humanoid rig's local X axis.
-	_set_bone_angle("upperarm_l", Vector3.LEFT, 0.22 - stride * 0.28)
-	_set_bone_angle("upperarm_r", Vector3.RIGHT, -0.22 + stride * 0.28)
-	_set_bone_angle("lowerarm_l", Vector3.BACK, -0.04 - absf(stride) * 0.10)
-	_set_bone_angle("lowerarm_r", Vector3.BACK, 0.04 + absf(stride) * 0.10)
+	_set_bone_angle("upperarm_l", Vector3.BACK, 1.12 - stride * 0.24)
+	_set_bone_angle("upperarm_r", Vector3.BACK, -1.12 + stride * 0.24)
+	_set_bone_angle("lowerarm_l", Vector3.RIGHT, -0.18 - absf(stride) * 0.10)
+	_set_bone_angle("lowerarm_r", Vector3.LEFT, 0.18 + absf(stride) * 0.10)
 	_set_bone_angle("thigh_l", Vector3.RIGHT, stride * 0.48)
 	_set_bone_angle("thigh_r", Vector3.RIGHT, -stride * 0.48)
 	_set_bone_angle("calf_l", Vector3.RIGHT, maxf(0.0, -stride) * 0.5)
