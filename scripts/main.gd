@@ -74,7 +74,7 @@ func _build_environment() -> void:
 	environment.background_mode = Environment.BG_SKY
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.28, 0.32, 0.42)
-	environment.ambient_light_energy = 0.45
+	environment.ambient_light_energy = 0.55
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	world_environment.environment = environment
 	add_child(world_environment)
@@ -93,6 +93,14 @@ func _build_cave() -> void:
 	_add_box("ExitLeftPillar", Vector3(-5.8, 1.8, 8.7), Vector3(2.4, 3.8, 0.5), Color(0.20, 0.19, 0.22))
 	_add_box("ExitRightPillar", Vector3(5.8, 1.8, 8.7), Vector3(2.4, 3.8, 0.5), Color(0.20, 0.19, 0.22))
 	_add_box("ExitLintel", Vector3(0, 3.55, 8.7), Vector3(9.2, 0.6, 0.5), Color(0.20, 0.19, 0.22))
+	_add_box("InnerRidge", Vector3(0, 4.0, 0), Vector3(10.5, 0.45, 14.0), Color(0.14, 0.15, 0.19))
+	_add_cave_crystal(Vector3(-5.2, 0.0, -5.4), Color(0.20, 0.72, 1.0))
+	_add_cave_crystal(Vector3(5.0, 0.0, -5.0), Color(0.62, 0.30, 1.0))
+	_add_cave_crystal(Vector3(-5.4, 0.0, 4.5), Color(0.20, 0.72, 1.0))
+	_add_torch(Vector3(-5.7, 2.3, -1.0))
+	_add_torch(Vector3(5.7, 2.3, -1.0))
+	_add_torch(Vector3(-5.7, 2.3, 6.0))
+	_add_torch(Vector3(5.7, 2.3, 6.0))
 
 func _build_fixed_parchment() -> void:
 	var stand := StaticBody3D.new()
@@ -103,12 +111,12 @@ func _build_fixed_parchment() -> void:
 	pedestal.top_radius = 0.42
 	pedestal.bottom_radius = 0.55
 	pedestal.height = 0.65
-	pedestal_mesh.mesh = pedestal
 	pedestal_mesh.position.y = 0.325
+	stand.add_child(pedestal_mesh)
+	pedestal_mesh.mesh = pedestal
 	var stone_material := StandardMaterial3D.new()
 	stone_material.albedo_color = Color(0.27, 0.25, 0.22)
 	pedestal_mesh.material_override = stone_material
-	stand.add_child(pedestal_mesh)
 	var pedestal_collision := CollisionShape3D.new()
 	var pedestal_shape := CylinderShape3D.new()
 	pedestal_shape.radius = 0.55
@@ -119,14 +127,14 @@ func _build_fixed_parchment() -> void:
 	var scroll := MeshInstance3D.new()
 	var scroll_mesh := BoxMesh.new()
 	scroll_mesh.size = Vector3(0.65, 0.9, 0.08)
-	scroll.mesh = scroll_mesh
 	scroll.position = Vector3(0, 1.05, 0)
+	stand.add_child(scroll)
+	scroll.mesh = scroll_mesh
 	var scroll_material := StandardMaterial3D.new()
 	scroll_material.albedo_color = Color(0.78, 0.62, 0.34)
 	scroll_material.emission_enabled = true
 	scroll_material.emission = Color(0.18, 0.10, 0.025)
 	scroll.material_override = scroll_material
-	stand.add_child(scroll)
 	add_child(stand)
 
 	var zone := Area3D.new()
@@ -147,15 +155,60 @@ func _add_box(node_name: String, box_position: Vector3, box_size: Vector3, color
 	var mesh_instance := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = box_size
+	body.add_child(mesh_instance)
 	mesh_instance.mesh = mesh
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	material.roughness = 0.95
 	mesh_instance.material_override = material
-	body.add_child(mesh_instance)
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = box_size
 	collision.shape = shape
 	body.add_child(collision)
 	add_child(body)
+
+func _add_cave_crystal(crystal_position: Vector3, crystal_color: Color) -> void:
+	var crystal := MeshInstance3D.new()
+	crystal.name = "SpiritCrystal"
+	crystal.position = crystal_position + Vector3(0.0, 0.72, 0.0)
+	add_child(crystal)
+	var crystal_mesh := CylinderMesh.new()
+	crystal_mesh.top_radius = 0.0
+	crystal_mesh.bottom_radius = 0.34
+	crystal_mesh.height = 1.45
+	crystal_mesh.radial_segments = 5
+	crystal.mesh = crystal_mesh
+	var crystal_material := StandardMaterial3D.new()
+	crystal_material.albedo_color = crystal_color
+	crystal_material.emission_enabled = true
+	crystal_material.emission = crystal_color * 0.55
+	crystal_material.roughness = 0.25
+	crystal.material_override = crystal_material
+	var glow := OmniLight3D.new()
+	glow.position = crystal_position + Vector3(0.0, 1.0, 0.0)
+	glow.light_color = crystal_color
+	glow.light_energy = 0.55
+	glow.omni_range = 4.5
+	add_child(glow)
+
+func _add_torch(torch_position: Vector3) -> void:
+	var torch := MeshInstance3D.new()
+	torch.name = "SpiritLantern"
+	torch.position = torch_position
+	add_child(torch)
+	var lantern_mesh := SphereMesh.new()
+	lantern_mesh.radius = 0.16
+	lantern_mesh.height = 0.32
+	torch.mesh = lantern_mesh
+	var lantern_material := StandardMaterial3D.new()
+	lantern_material.albedo_color = Color(1.0, 0.55, 0.20)
+	lantern_material.emission_enabled = true
+	lantern_material.emission = Color(1.0, 0.32, 0.08) * 1.5
+	torch.material_override = lantern_material
+	var light := OmniLight3D.new()
+	light.position = torch_position
+	light.light_color = Color(1.0, 0.58, 0.30)
+	light.light_energy = 0.8
+	light.omni_range = 5.5
+	add_child(light)
