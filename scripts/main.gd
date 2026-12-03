@@ -74,23 +74,23 @@ func _build_environment() -> void:
 	environment.background_mode = Environment.BG_SKY
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.28, 0.32, 0.42)
-	environment.ambient_light_energy = 0.55
+	environment.ambient_light_energy = 0.9
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	world_environment.environment = environment
 	add_child(world_environment)
 	var key_light := DirectionalLight3D.new()
 	key_light.rotation_degrees = Vector3(-48.0, -28.0, 0.0)
-	key_light.light_energy = 0.45
+	key_light.light_energy = 0.75
 	key_light.shadow_enabled = true
 	add_child(key_light)
 
 func _build_cave() -> void:
-	_add_box("CaveFloor", Vector3(0, -0.25, 0), Vector3(14, 0.5, 18), Color(0.19, 0.20, 0.23))
-	_add_box("BackWall", Vector3(0, 2.0, -9), Vector3(14, 4.5, 0.5), Color(0.16, 0.17, 0.21))
-	_add_box("LeftWall", Vector3(-7, 2.0, 0), Vector3(0.5, 4.5, 18), Color(0.17, 0.18, 0.22))
+	_add_box("CaveFloor", Vector3(0, -0.25, 0), Vector3(14, 0.5, 18), Color(0.28, 0.29, 0.33))
+	_add_box("BackWall", Vector3(0, 2.0, -9), Vector3(14, 4.5, 0.5), Color(0.23, 0.24, 0.29))
+	_add_box("LeftWall", Vector3(-7, 2.0, 0), Vector3(0.5, 4.5, 18), Color(0.25, 0.26, 0.31))
 	_add_box("RightWall", Vector3(7, 2.0, 0), Vector3(0.5, 4.5, 18), Color(0.17, 0.18, 0.22))
-	_add_box("Ceiling", Vector3(0, 4.35, 0), Vector3(14, 0.5, 18), Color(0.12, 0.13, 0.17))
-	_add_box("ExitLeftPillar", Vector3(-5.8, 1.8, 8.7), Vector3(2.4, 3.8, 0.5), Color(0.20, 0.19, 0.22))
+	_add_box("Ceiling", Vector3(0, 4.35, 0), Vector3(14, 0.5, 18), Color(0.20, 0.21, 0.26))
+	_add_box("ExitLeftPillar", Vector3(-5.8, 1.8, 8.7), Vector3(2.4, 3.8, 0.5), Color(0.27, 0.26, 0.30))
 	_add_box("ExitRightPillar", Vector3(5.8, 1.8, 8.7), Vector3(2.4, 3.8, 0.5), Color(0.20, 0.19, 0.22))
 	_add_box("ExitLintel", Vector3(0, 3.55, 8.7), Vector3(9.2, 0.6, 0.5), Color(0.20, 0.19, 0.22))
 	_add_exit_barrier()
@@ -189,8 +189,8 @@ func _add_cave_crystal(crystal_position: Vector3, crystal_color: Color) -> void:
 	var glow := OmniLight3D.new()
 	glow.position = crystal_position + Vector3(0.0, 1.0, 0.0)
 	glow.light_color = crystal_color
-	glow.light_energy = 0.55
-	glow.omni_range = 4.5
+	glow.light_energy = 1.15
+	glow.omni_range = 6.0
 	add_child(glow)
 
 func _add_torch(torch_position: Vector3) -> void:
@@ -198,8 +198,8 @@ func _add_torch(torch_position: Vector3) -> void:
 	torch.name = "SpiritLantern"
 	torch.position = torch_position
 	var lantern_mesh := SphereMesh.new()
-	lantern_mesh.radius = 0.16
-	lantern_mesh.height = 0.32
+	lantern_mesh.radius = 0.20
+	lantern_mesh.height = 0.40
 	torch.mesh = lantern_mesh
 	var lantern_material := StandardMaterial3D.new()
 	lantern_material.albedo_color = Color(1.0, 0.55, 0.20)
@@ -210,8 +210,8 @@ func _add_torch(torch_position: Vector3) -> void:
 	var light := OmniLight3D.new()
 	light.position = torch_position
 	light.light_color = Color(1.0, 0.58, 0.30)
-	light.light_energy = 0.8
-	light.omni_range = 5.5
+	light.light_energy = 1.25
+	light.omni_range = 7.0
 	add_child(light)
 
 func _add_exit_barrier() -> void:
