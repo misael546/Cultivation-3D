@@ -27,6 +27,6 @@ position = Vector3(0, 1.45, 0)
 
 [node name="Camera3D" type="Camera3D" parent="CameraPivot"]
 position = Vector3(0, 1.0, 5.0)
-rotation_degrees = Vector3(12, 0, 0)
+rotation_degrees = Vector3(-15, 0, 0)
 current = true
 fov = 72.0
