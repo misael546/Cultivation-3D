@@ -79,6 +79,8 @@ func consume_item(item_id: String, quantity: int = 1) -> bool:
 	var inventory: Dictionary = data.get("inventory", {})
 	if quantity <= 0 or int(inventory.get(item_id, 0)) < quantity:
 		return false
+	if item_id == "Qi Pill" and float(data.get("qi", 0.0)) >= float(data.get("qi_max", 100.0)):
+		return false
 	inventory[item_id] = int(inventory.get(item_id, 0)) - quantity
 	data["inventory"] = inventory
 	if item_id == "Qi Pill":
@@ -91,7 +93,7 @@ func attempt_breakthrough() -> bool:
 	var required_qi := float(data.get("qi_max", 100.0))
 	if current_qi < required_qi:
 		return false
-	var realms := ["Mortal", "Body Refinement", "Qi Gathering", "Foundation Establishment", "Spiritual Core", "Nascent Soul", "Divine Transformation", "Celestial Ascension"]
+	var realms := ["Mortal", "Refinamiento del cuerpo", "Recolección de Qi", "Fundación de cimientos", "Núcleo espiritual", "Alma naciente", "Transformación divina", "Ascensión celestial"]
 	var next_index := int(data.get("realm_index", 0)) + 1
 	if next_index >= realms.size():
 		return false
