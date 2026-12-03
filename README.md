@@ -1,37 +1,53 @@
 # Cultivation 3D
 
-Prototipo inicial de un RPG de cultivación en tercera persona para Android, desarrollado con Godot 4.
+RPG de cultivación espiritual en tercera persona, diseñado primero para Android y construido con Godot 4.
 
-## Estado actual
+## Prototipo implementado
 
-- Proyecto Godot 4 con renderizador Compatibility para móviles.
-- Escena inicial de una cueva privada (bloqueo visual temporal / greybox).
+- Escena de cueva privada construida con geometría provisional.
 - Personaje provisional con colisión física.
-- Movimiento de tercera persona, salto y carrera.
-- Joystick táctil, botón de salto, botón de carrera y arrastre táctil para mover la cámara.
-- Controles de teclado para probar en el editor.
+- Cámara orbital de tercera persona con control táctil y ratón.
+- Movimiento relativo a la cámara, joystick, salto y carrera.
+- Creación inicial de personaje: nombre y camino de Luz u Oscuridad.
+- Guardado local en `user://cultivation_save.json`.
+- Restauración de posición, reino, Qi, piedras espirituales e inventario.
+- Meditación que acumula Qi y se guarda periódicamente.
+- Ocho etapas iniciales de reino y avance al llenar la reserva de Qi.
+- Pergamino fijo en la cueva: el botón de mercado solo aparece al acercarse.
+- Mercado local con compra de píldoras, hierbas y amuletos.
+- Inventario local y consumo de píldoras de Qi.
 
-## Abrir
+## Abrir y ejecutar
 
 1. Instala Godot 4.3 o una versión 4.x posterior.
 2. Clona este repositorio.
-3. Importa `project.godot` desde el Project Manager.
-4. Ejecuta la escena principal con F6/F5.
+3. Abre `project.godot` desde el Project Manager de Godot.
+4. Ejecuta con F6/F5.
 
 ## Controles
 
+### PC
 - WASD o flechas: movimiento.
 - Espacio: saltar.
 - Shift: correr.
-- Botón derecho + ratón: capturar y mover cámara.
-- Android: joystick izquierdo, arrastre del lado derecho, botones de salto y carrera.
+- Mantener botón derecho y mover ratón: girar cámara.
 
-## Próximas fases
+### Android
+- Joystick izquierdo: caminar.
+- Arrastrar en el lado derecho: girar cámara.
+- Botones de pantalla: saltar y correr.
+- Botones de interfaz: meditar, inventario y mercado cuando se está junto al pergamino.
 
-1. Sustituir el bloque visual temporal por recursos 3D con licencia compatible.
-2. Guardado local de la cueva y el personaje.
-3. Sistema de Qi, meditación, atributos y reinos.
-4. Pergamino de mercado fijo en la cueva.
-5. Arquitectura online y transición al mundo compartido.
+## Guardado y privacidad
 
-Los recursos visuales definitivos se añadirán tras revisar licencia, formato, escala, rig y compatibilidad con Godot.
+El refugio y su progreso se guardan localmente en el dispositivo. El mercado actual es personal y offline. El pergamino es parte fija del escenario: no se añade al inventario y no existe fuera de la cueva.
+
+La conexión al mundo compartido todavía no está implementada. No se simula un servidor ni se sincroniza progreso local con cuentas.
+
+## Recursos visuales
+
+Los recursos gráficos definitivos se incorporarán desde paquetes externos con licencias verificadas. Consulta [ASSET_SOURCES.md](ASSET_SOURCES.md). La cueva y el personaje actuales son únicamente un greybox de programación, no el arte final.
+
+## Verificación pendiente
+
+El proyecto aún necesita importación y ejecución en Godot 4 para validar el parser GDScript, la interfaz en pantalla real y los controles en un dispositivo Android. No se afirma que exista una compilación APK ni una prueba en dispositivo.
