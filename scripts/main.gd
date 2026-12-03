@@ -320,13 +320,30 @@ func _add_rock(rock_position: Vector3, rock_scale: Vector3, rock_color: Color) -
 	rock.name = "CaveRock"
 	rock.position = rock_position
 	rock.scale = rock_scale
+	rock.rotation_degrees = Vector3(rock_position.z * 7.0, rock_position.x * 11.0, rock_position.z * 4.0)
 	var mesh := SphereMesh.new()
-	mesh.radial_segments = 8
-	mesh.rings = 5
+	mesh.radial_segments = 7
+	mesh.rings = 4
 	rock.mesh = mesh
 	var material := _make_rock_material(rock_color)
 	mesh.material = material
 	add_child(rock)
+	# Small grounded fragments make the larger wall formations feel embedded in the cave.
+	if rock_scale.x > 0.85:
+		for index in range(3):
+			var fragment := MeshInstance3D.new()
+			fragment.name = "RockDebris"
+			fragment.position = rock_position + Vector3((float(index) - 1.0) * rock_scale.x * 0.42, 0.10, rock_scale.z * 0.28)
+			fragment.scale = Vector3(0.18 + index * 0.035, 0.12 + index * 0.025, 0.16)
+			var fragment_mesh := SphereMesh.new()
+			fragment_mesh.radial_segments = 6
+			fragment_mesh.rings = 3
+			fragment.mesh = fragment_mesh
+			fragment.material_override = StandardMaterial3D.new()
+			var fragment_material := fragment.material_override as StandardMaterial3D
+			fragment_material.albedo_color = rock_color.darkened(0.12)
+			fragment_material.roughness = 1.0
+			add_child(fragment)
 
 func _add_stalactite(stalactite_position: Vector3, length: float) -> void:
 	var stalactite := MeshInstance3D.new()
@@ -346,29 +363,38 @@ func _add_stalactite(stalactite_position: Vector3, length: float) -> void:
 	add_child(stalactite)
 
 func _add_cave_crystal(crystal_position: Vector3, crystal_color: Color) -> void:
-	var crystal := MeshInstance3D.new()
-	crystal.name = "SpiritCrystal"
-	crystal.position = crystal_position + Vector3(0.0, 0.72, 0.0)
-	var crystal_mesh := CylinderMesh.new()
-	crystal_mesh.top_radius = 0.0
-	crystal_mesh.bottom_radius = 0.34
-	crystal_mesh.height = 1.45
-	crystal_mesh.radial_segments = 5
-	crystal.mesh = crystal_mesh
-	var crystal_material := StandardMaterial3D.new()
-	crystal_material.albedo_color = crystal_color
-	crystal_material.emission_enabled = true
-	crystal_material.emission = crystal_color * 0.55
-	crystal_material.roughness = 0.25
-	crystal_mesh.material = crystal_material
-	add_child(crystal)
-	var glow := OmniLight3D.new()
-	glow.position = crystal_position + Vector3(0.0, 1.0, 0.0)
-	glow.light_color = crystal_color
-	glow.light_energy = 1.15
-	glow.omni_range = 6.0
-	add_child(glow)
-
+	# Three differently sized prisms create a natural spirit-crystal cluster.
+	var heights := [1.48, 0.96, 0.72]
+	var widths := [0.25, 0.17, 0.135]
+	var offsets := [Vector3.ZERO, Vector3(-0.34, 0.0, 0.12), Vector3(0.31, 0.0, -0.10)]
+	for index in range(3):
+		var crystal := MeshInstance3D.new()
+		crystal.name = "SpiritCrystal"
+		var height: float = heights[index]
+		crystal.position = crystal_position + offsets[index] + Vector3(0.0, height * 0.5, 0.0)
+		crystal.rotation_degrees = Vector3(float(index - 1) * 5.0, float(index) * 31.0, float(index - 1) * 9.0)
+		var crystal_mesh := CylinderMesh.new()
+		crystal_mesh.top_radius = 0.0
+		crystal_mesh.bottom_radius = widths[index]
+		crystal_mesh.height = height
+		crystal_mesh.radial_segments = 5
+		crystal.mesh = crystal_mesh
+		var crystal_material := StandardMaterial3D.new()
+		crystal_material.albedo_color = crystal_color.lightened(float(index) * 0.08)
+		crystal_material.emission_enabled = true
+		crystal_material.emission = crystal_color * (0.38 if index == 0 else 0.24)
+		crystal_material.roughness = 0.22
+		crystal_material.metallic = 0.12
+		crystal_mesh.material = crystal_material
+		add_child(crystal)
+	if true:
+		var glow := OmniLight3D.new()
+		glow.name = "SpiritCrystalGlow"
+		glow.position = crystal_position + Vector3(0.0, 0.85, 0.0)
+		glow.light_color = crystal_color
+		glow.light_energy = 0.72
+		glow.omni_range = 4.5
+		add_child(glow)
 
 func _add_glow_mushroom(mushroom_position: Vector3, glow_color: Color) -> void:
 	for index in range(3):
