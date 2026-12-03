@@ -469,6 +469,35 @@ func _add_exit_barrier() -> void:
 	plane.material = barrier_material
 	barrier_mesh.material_override = barrier_material
 	barrier.add_child(barrier_mesh)
+	var portal_ring := MeshInstance3D.new()
+	portal_ring.name = "SpiritGateRing"
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = 1.12
+	ring_mesh.outer_radius = 1.20
+	portal_ring.mesh = ring_mesh
+	portal_ring.position = Vector3(0.0, 1.7, -0.12)
+	portal_ring.rotation_degrees.x = 90.0
+	var ring_material := StandardMaterial3D.new()
+	ring_material.albedo_color = Color(0.16, 0.72, 0.94)
+	ring_material.emission_enabled = true
+	ring_material.emission = Color(0.05, 0.52, 0.92) * 1.4
+	ring_material.metallic = 0.45
+	ring_mesh.material = ring_material
+	barrier.add_child(portal_ring)
+	for side in [-1.0, 1.0]:
+		for y in [0.85, 1.7, 2.55]:
+			var rune := MeshInstance3D.new()
+			var rune_mesh := SphereMesh.new()
+			rune_mesh.radius = 0.075
+			rune_mesh.height = 0.12
+			rune.position = Vector3(side * 1.48, y, -0.13)
+			rune.mesh = rune_mesh
+			var rune_material := StandardMaterial3D.new()
+			rune_material.albedo_color = Color(0.44, 0.82, 1.0)
+			rune_material.emission_enabled = true
+			rune_material.emission = Color(0.12, 0.65, 1.0)
+			rune_mesh.material = rune_material
+			barrier.add_child(rune)
 	var barrier_collision := CollisionShape3D.new()
 	var barrier_shape := BoxShape3D.new()
 	barrier_shape.size = plane.size
