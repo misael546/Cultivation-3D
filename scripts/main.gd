@@ -36,6 +36,7 @@ func _ready() -> void:
 	game_ui.name = "GameUI"
 	game_ui.set_script(GAME_UI_SCRIPT)
 	game_ui.player = _player
+	game_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	game_ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui_layer.add_child(game_ui)
 	var parchment_zone := get_node("ParchmentInteractionZone") as Area3D
@@ -108,6 +109,13 @@ func _build_fixed_parchment() -> void:
 	stone_material.albedo_color = Color(0.27, 0.25, 0.22)
 	pedestal_mesh.material_override = stone_material
 	stand.add_child(pedestal_mesh)
+	var pedestal_collision := CollisionShape3D.new()
+	var pedestal_shape := CylinderShape3D.new()
+	pedestal_shape.radius = 0.55
+	pedestal_shape.height = 0.65
+	pedestal_collision.shape = pedestal_shape
+	pedestal_collision.position.y = 0.325
+	stand.add_child(pedestal_collision)
 	var scroll := MeshInstance3D.new()
 	var scroll_mesh := BoxMesh.new()
 	scroll_mesh.size = Vector3(0.65, 0.9, 0.08)
