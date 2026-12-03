@@ -15,6 +15,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
       - name: Import project and parse scripts
-        run: godot --headless --editor --path . --quit
+        shell: bash
+        run: |
+          godot --headless --editor --path . --quit > /tmp/godot-import.log 2>&1 || { cat /tmp/godot-import.log; exit 1; }
+          cat /tmp/godot-import.log
+          if grep -Eq 'SCRIPT ERROR|ERROR:' /tmp/godot-import.log; then exit 1; fi
       - name: Start main scene headlessly
-        run: godot --headless --path . --quit-after 5
+        shell: bash
+        run: |
+          godot --headless --path . --quit-after 5 > /tmp/godot-start.log 2>&1 || { cat /tmp/godot-start.log; exit 1; }
+          cat /tmp/godot-start.log
+          if grep -Eq 'SCRIPT ERROR|ERROR:' /tmp/godot-start.log; then exit 1; fi
