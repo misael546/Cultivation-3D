@@ -73,9 +73,14 @@ func _run_smoke_test() -> void:
 	if head_world.y <= thigh_world.y + 0.25:
 		_fail("Humanoid orientation invalid: head bone is not clearly above the thigh.")
 		return
-	var model_bounds := visual_meshes[0].get_aabb()
-	if model_bounds.size.y < 1.0:
-		_fail("Humanoid mesh has an unexpectedly small vertical bounds.")
+	var model_bounds := AABB()
+	var has_model_bounds := false
+	for mesh_instance in visual_meshes:
+		var world_bounds := mesh_instance.get_aabb().transformed(mesh_instance.global_transform)
+		model_bounds = world_bounds if not has_model_bounds else model_bounds.merge(world_bounds)
+		has_model_bounds = true
+	if not has_model_bounds or model_bounds.size.y < 1.0:
+		_fail("Humanoid mesh has unexpectedly small combined world-space bounds.")
 		return
 	var left_arm_pose := skeleton.get_bone_pose_rotation(skeleton.find_bone("upperarm_l"))
 	if left_arm_pose.is_equal_approx(Quaternion.IDENTITY):
