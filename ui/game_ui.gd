@@ -236,7 +236,14 @@ func _show_inventory() -> void:
 	for item_id in inventory.keys():
 		var row := HBoxContainer.new()
 		var item_label := Label.new()
-		item_label.text = "%s x %d" % [item_id, int(inventory[item_id])]
+		var display_name := item_id
+		if item_id == "Qi Pill":
+			display_name = "Píldora de Qi"
+		elif item_id == "Spirit Herb":
+			display_name = "Hierba espiritual"
+		elif item_id == "Jade Charm":
+			display_name = "Amuleto de jade"
+		item_label.text = "%s x %d" % [display_name, int(inventory[item_id])]
 		item_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(item_label)
 		if item_id == "Qi Pill" and int(inventory[item_id]) > 0:
@@ -275,4 +282,4 @@ func _update_hud() -> void:
 	var qi_limit := float(SaveManager.data.get("qi_max", 100.0))
 	_hud.text = "%s | %s | %s | Qi: %d / %d | Piedras: %d" % [SaveManager.data.get("character_name", "Cultivador"), path_name, SaveManager.data.get("realm", "Mortal"), int(qi_now), int(qi_limit), int(SaveManager.data.get("spirit_stones", 0))]
 	if is_instance_valid(_breakthrough_button):
-		_breakthrough_button.visible = qi_now >= qi_limit
+		_breakthrough_button.visible = qi_now >= qi_limit and int(SaveManager.data.get("realm_index", 0)) < 7
