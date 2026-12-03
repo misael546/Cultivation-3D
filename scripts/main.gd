@@ -333,7 +333,7 @@ func _add_rock(rock_position: Vector3, rock_scale: Vector3, rock_color: Color) -
 		for index in range(3):
 			var fragment := MeshInstance3D.new()
 			fragment.name = "RockDebris"
-			fragment.position = rock_position + Vector3((float(index) - 1.0) * rock_scale.x * 0.42, 0.10, rock_scale.z * 0.28)
+			fragment.position = Vector3(rock_position.x + (float(index) - 1.0) * rock_scale.x * 0.42, 0.12, rock_position.z + rock_scale.z * 0.28)
 			fragment.scale = Vector3(0.18 + index * 0.035, 0.12 + index * 0.025, 0.16)
 			var fragment_mesh := SphereMesh.new()
 			fragment_mesh.radial_segments = 6
@@ -387,14 +387,13 @@ func _add_cave_crystal(crystal_position: Vector3, crystal_color: Color) -> void:
 		crystal_material.metallic = 0.12
 		crystal_mesh.material = crystal_material
 		add_child(crystal)
-	if true:
-		var glow := OmniLight3D.new()
-		glow.name = "SpiritCrystalGlow"
-		glow.position = crystal_position + Vector3(0.0, 0.85, 0.0)
-		glow.light_color = crystal_color
-		glow.light_energy = 0.72
-		glow.omni_range = 4.5
-		add_child(glow)
+	var glow := OmniLight3D.new()
+	glow.name = "SpiritCrystalGlow"
+	glow.position = crystal_position + Vector3(0.0, 0.85, 0.0)
+	glow.light_color = crystal_color
+	glow.light_energy = 0.72
+	glow.omni_range = 4.5
+	add_child(glow)
 
 func _add_glow_mushroom(mushroom_position: Vector3, glow_color: Color) -> void:
 	for index in range(3):
