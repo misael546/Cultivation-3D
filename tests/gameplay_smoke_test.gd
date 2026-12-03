@@ -134,5 +134,32 @@ func _run_smoke_test() -> void:
 		_fail("Parchment market stayed visible after leaving its zone.")
 		return
 
-	print("GAMEPLAY SMOKE TEST PASSED: scene, camera, mobile movement, and parchment interaction.")
+	game_ui.call("_toggle_meditation")
+	for frame in range(75):
+		await process_frame
+	if float(save_manager.data.get("qi", 0.0)) <= 0.0:
+		_fail("Meditation did not generate Qi.")
+		return
+	game_ui.call("_toggle_meditation")
+	if not save_manager.purchase("Qi Pill", 100):
+		_fail("Market purchase failed with sufficient spirit stones.")
+		return
+	var stones_after_purchase := int(save_manager.data.get("spirit_stones", 0))
+	if stones_after_purchase != 400:
+		_fail("Market purchase deducted an incorrect amount of spirit stones.")
+		return
+	save_manager.data["qi"] = 80.0
+	if not save_manager.consume_item("Qi Pill"):
+		_fail("Qi pill could not be consumed.")
+		return
+	if not is_equal_approx(float(save_manager.data.get("qi", 0.0)), 100.0):
+		_fail("Qi pill did not restore Qi to its maximum.")
+		return
+	if not save_manager.attempt_breakthrough():
+		_fail("Breakthrough failed at the required Qi threshold.")
+		return
+	if int(save_manager.data.get("realm_index", 0)) != 1 or float(save_manager.data.get("qi", -1.0)) != 0.0:
+		_fail("Breakthrough did not advance the realm and reset Qi.")
+
+	print("GAMEPLAY SMOKE TEST PASSED: humanoid rig, procedural idle, camera, movement, sprint, jump, parchment, meditation, market, Qi pill and breakthrough.")
 	quit(0)
