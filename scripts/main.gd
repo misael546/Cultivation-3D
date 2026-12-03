@@ -73,8 +73,8 @@ func _build_environment() -> void:
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_SKY
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.28, 0.32, 0.42)
-	environment.ambient_light_energy = 0.9
+	environment.ambient_light_color = Color(0.46, 0.43, 0.39)
+	environment.ambient_light_energy = 1.15
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	world_environment.environment = environment
 	add_child(world_environment)
@@ -167,9 +167,7 @@ func _add_box(node_name: String, box_position: Vector3, box_size: Vector3, color
 	var mesh := BoxMesh.new()
 	mesh.size = box_size
 	mesh_instance.mesh = mesh
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.95
+	var material := _make_rock_material(color)
 	mesh.material = material
 	body.add_child(mesh_instance)
 	var collision := CollisionShape3D.new()
@@ -178,6 +176,24 @@ func _add_box(node_name: String, box_position: Vector3, box_size: Vector3, color
 	collision.shape = shape
 	body.add_child(collision)
 	add_child(body)
+
+func _make_rock_material(base_color: Color) -> StandardMaterial3D:
+	var noise := FastNoiseLite.new()
+	noise.seed = 37
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	noise.frequency = 0.045
+	noise.fractal_octaves = 4
+	var texture := NoiseTexture2D.new()
+	texture.width = 256
+	texture.height = 256
+	texture.seamless = true
+	texture.noise = noise
+	var material := StandardMaterial3D.new()
+	material.albedo_color = base_color
+	material.albedo_texture = texture
+	material.roughness = 1.0
+	material.uv1_scale = Vector3(3.0, 3.0, 3.0)
+	return material
 
 func _add_rock(rock_position: Vector3, rock_scale: Vector3, rock_color: Color) -> void:
 	var rock := MeshInstance3D.new()
@@ -188,9 +204,7 @@ func _add_rock(rock_position: Vector3, rock_scale: Vector3, rock_color: Color) -
 	mesh.radial_segments = 8
 	mesh.rings = 5
 	rock.mesh = mesh
-	var material := StandardMaterial3D.new()
-	material.albedo_color = rock_color
-	material.roughness = 1.0
+	var material := _make_rock_material(rock_color)
 	mesh.material = material
 	add_child(rock)
 
@@ -236,12 +250,24 @@ func _add_cave_crystal(crystal_position: Vector3, crystal_color: Color) -> void:
 	add_child(glow)
 
 func _add_torch(torch_position: Vector3) -> void:
+	var mount := MeshInstance3D.new()
+	mount.name = "LanternWallMount"
+	mount.position = torch_position + Vector3(0.0, -0.18, 0.22)
+	var mount_mesh := BoxMesh.new()
+	mount_mesh.size = Vector3(0.24, 0.12, 0.42)
+	mount.mesh = mount_mesh
+	var mount_material := StandardMaterial3D.new()
+	mount_material.albedo_color = Color(0.16, 0.12, 0.09)
+	mount_mesh.material = mount_material
+	add_child(mount)
 	var torch := MeshInstance3D.new()
 	torch.name = "SpiritLantern"
 	torch.position = torch_position
-	var lantern_mesh := SphereMesh.new()
-	lantern_mesh.radius = 0.20
-	lantern_mesh.height = 0.40
+	var lantern_mesh := CylinderMesh.new()
+	lantern_mesh.top_radius = 0.12
+	lantern_mesh.bottom_radius = 0.17
+	lantern_mesh.height = 0.38
+	lantern_mesh.radial_segments = 8
 	torch.mesh = lantern_mesh
 	var lantern_material := StandardMaterial3D.new()
 	lantern_material.albedo_color = Color(1.0, 0.55, 0.20)
