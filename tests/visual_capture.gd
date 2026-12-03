@@ -37,40 +37,51 @@ func _capture_cave() -> void:
 	if player == null:
 		_fail("Player is missing.")
 		return
+	player.global_position = Vector3(0.0, 0.15, 2.0)
+	player.velocity = Vector3.ZERO
 	var game_ui := world.get_node_or_null("GameInterface/GameUI") as Control
 	if game_ui == null:
 		_fail("Game UI is missing.")
 		return
 	DirAccess.make_dir_recursive_absolute("/tmp/cultivation-visuals")
-	await _save_capture("/tmp/cultivation-visuals/01-cave-main.png")
-	if has_meta("failed"):
-		return
-
 	var player_camera := player.get_node_or_null("CameraPivot/Camera3D") as Camera3D
 	if player_camera == null:
 		_fail("Player camera is missing.")
 		return
-	var original_camera_position := player_camera.position
-	var original_camera_rotation := player_camera.rotation
+	player_camera.current = true
+	player_camera.global_position = player.global_position + Vector3(0.0, 2.4, 5.2)
+	player_camera.look_at(player.global_position + Vector3(0.0, 1.0, 0.0), Vector3.UP)
+	for frame in range(2):
+		await process_frame
+	await _save_capture("/tmp/cultivation-visuals/01-cave-main.png")
+	if has_meta("failed"):
+		return
+
+	var original_camera_position := player_camera.global_position
+	var original_camera_rotation := player_camera.global_rotation
 	var original_camera_fov := player_camera.fov
-	player_camera.position = Vector3(0.0, 0.1, -2.7)
-	player_camera.rotation_degrees = Vector3(-8.0, 180.0, 0.0)
-	player_camera.fov = 50.0
+	player_camera.global_position = player.global_position + Vector3(0.0, 1.45, -3.2)
+	player_camera.look_at(player.global_position + Vector3(0.0, 1.0, 0.0), Vector3.UP)
+	player_camera.fov = 48.0
 	for frame in range(2):
 		await process_frame
 	await _save_capture("/tmp/cultivation-visuals/02-character-closeup.png")
 	if has_meta("failed"):
 		return
-	player_camera.position = original_camera_position
-	player_camera.rotation = original_camera_rotation
-	player_camera.fov = original_camera_fov
-
-	player.call("rotate_camera_from_touch", Vector2(220.0, -30.0))
+	player_camera.global_position = player.global_position + Vector3(3.2, 1.35, 0.0)
+	player_camera.look_at(player.global_position + Vector3(0.0, 1.0, 0.0), Vector3.UP)
 	for frame in range(2):
 		await process_frame
 	await _save_capture("/tmp/cultivation-visuals/03-cave-rotated.png")
 	if has_meta("failed"):
 		return
+	player_camera.global_position = original_camera_position
+	player_camera.global_rotation = original_camera_rotation
+	player_camera.fov = original_camera_fov
+
+	player.call("rotate_camera_from_touch", Vector2(220.0, -30.0))
+	for frame in range(2):
+		await process_frame
 
 	game_ui.call("set_near_parchment", true)
 	game_ui.call("_toggle_market")
