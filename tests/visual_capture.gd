@@ -53,6 +53,22 @@ func _capture_cave() -> void:
 		return
 	player.global_position = Vector3(0.0, 0.15, 2.0)
 	player.velocity = Vector3.ZERO
+	var crystal_count := 0
+	var rock_count := 0
+	for visual_node in world.find_children("*", "MeshInstance3D", true, false):
+		if visual_node.name == "SpiritCrystal":
+			crystal_count += 1
+		elif visual_node.name == "CaveRock":
+			rock_count += 1
+		elif visual_node.name == "RockDebris" and visual_node.global_position.y > 0.35:
+			_fail("Cave rock debris is floating above the floor.")
+			return
+	if crystal_count < 18:
+		_fail("Spirit crystal clusters are incomplete: %d facets found." % crystal_count)
+		return
+	if rock_count < 20:
+		_fail("Cave rock formations are missing: %d found." % rock_count)
+		return
 	var game_ui := world.get_node_or_null("GameInterface/GameUI") as Control
 	if game_ui == null:
 		_fail("Game UI is missing.")
@@ -132,5 +148,5 @@ func _capture_cave() -> void:
 	if has_meta("failed"):
 		return
 
-	print("VISUAL CAPTURE PASSED: cave, character close-up, rotated camera, market, inventory and mobile controls (960x540).")
+	print("VISUAL CAPTURE PASSED: cave rock placement, crystal clusters, character visibility, rotated camera, market, inventory and mobile controls (960x540).")
 	quit(0)
