@@ -156,7 +156,7 @@ func _show_market() -> void:
 	layout.add_theme_constant_override("separation", 10)
 	_market_panel.add_child(layout)
 	var title := Label.new()
-	title.text = "📜 MERCADO ESPIRITUAL"
+	title.text = "MERCADO ESPIRITUAL"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 24)
 	layout.add_child(title)
@@ -174,7 +174,7 @@ func _show_market() -> void:
 		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.add_child(description)
 		var buy := Button.new()
-		buy.text = "Comprar %d 💎" % item[2]
+		buy.text = "Comprar %d piedras" % item[2]
 		buy.pressed.connect(_buy_item.bind(item[1], int(item[2])))
 		row.add_child(buy)
 		layout.add_child(row)
