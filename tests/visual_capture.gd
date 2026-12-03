@@ -68,5 +68,18 @@ func _capture_cave() -> void:
 	if has_meta("failed"):
 		return
 
-	print("VISUAL CAPTURE PASSED: cave, rotated camera, market and inventory (960x540).")
+	game_ui.call("_close_inventory")
+	var mobile_controls := world.get_node_or_null("MobileHUD/MobileControls") as Control
+	if mobile_controls == null:
+		_fail("Mobile controls node is missing.")
+		return
+	mobile_controls.visible = true
+	mobile_controls.queue_redraw()
+	for frame in range(2):
+		await process_frame
+	await _save_capture("/tmp/cultivation-visuals/05-mobile-controls.png")
+	if has_meta("failed"):
+		return
+
+	print("VISUAL CAPTURE PASSED: cave, rotated camera, market, inventory and mobile controls (960x540).")
 	quit(0)
