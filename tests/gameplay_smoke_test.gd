@@ -69,13 +69,24 @@ func _run_smoke_test() -> void:
 	var head_id := skeleton.find_bone("Head")
 	var left_thigh_id := skeleton.find_bone("thigh_l")
 	# Imported armature bone origins use a converted local basis; orientation is reviewed from rendered captures.
-	var model_bounds := AABB()
-	var has_model_bounds := false
+	var min_model_y := INF
+	var max_model_y := -INF
 	for mesh_instance in visual_meshes:
-		var world_bounds := mesh_instance.get_aabb().transformed(mesh_instance.global_transform)
-		model_bounds = world_bounds if not has_model_bounds else model_bounds.merge(world_bounds)
-		has_model_bounds = true
-	if not has_model_bounds or model_bounds.size.y < 1.0:
+		var local_bounds: AABB = mesh_instance.get_aabb()
+		for corner in [
+			Vector3.ZERO,
+			Vector3(local_bounds.size.x, 0.0, 0.0),
+			Vector3(0.0, local_bounds.size.y, 0.0),
+			Vector3(0.0, 0.0, local_bounds.size.z),
+			Vector3(local_bounds.size.x, local_bounds.size.y, 0.0),
+			Vector3(local_bounds.size.x, 0.0, local_bounds.size.z),
+			Vector3(0.0, local_bounds.size.y, local_bounds.size.z),
+			local_bounds.size
+		]:
+			var world_corner: Vector3 = mesh_instance.global_transform * (local_bounds.position + corner)
+			min_model_y = minf(min_model_y, world_corner.y)
+			max_model_y = maxf(max_model_y, world_corner.y)
+	if max_model_y - min_model_y < 1.0:
 		_fail("Humanoid mesh has unexpectedly small combined world-space bounds.")
 		return
 	var left_arm_pose := skeleton.get_bone_pose_rotation(skeleton.find_bone("upperarm_l"))
