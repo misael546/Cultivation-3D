@@ -31,8 +31,13 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_model_root = get_node_or_null("CharacterModel") as Node3D
 	_skeleton = _find_skeleton(_model_root)
-	# Use the authored Quaternius humanoid mesh as the visual base; do not cover it with primitive body parts.
+	# The imported GLB armature root carries a -90 degree axis conversion.
+	# Apply a 180 degree root-bone pose offset so the humanoid stands upright
+	# without rotating the whole model away from its collision/camera origin.
 	if _skeleton != null:
+		var root_bone_id := _skeleton.find_bone("root")
+		if root_bone_id >= 0:
+			_skeleton.set_bone_pose_rotation(root_bone_id, Quaternion(Vector3.RIGHT, PI))
 		for bone_name in ["thigh_l", "thigh_r", "calf_l", "calf_r", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "spine_02", "Head"]:
 			_bone_ids[bone_name] = _skeleton.find_bone(bone_name)
 
