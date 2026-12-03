@@ -24,7 +24,7 @@ func _input(event: InputEvent) -> void:
 		if event.pressed:
 			if event.position.x < screen_size.x * 0.48 and _move_touch == -1:
 				_move_touch = event.index
-				_joystick_origin = Vector2(125, screen_size.y - 135)
+				_joystick_origin = event.position
 				_update_joystick(event.position)
 			elif event.position.x > screen_size.x * 0.52:
 				if event.position.y > screen_size.y - 190 and event.position.x > screen_size.x - 170:
@@ -67,7 +67,7 @@ func _sync_player_input() -> void:
 
 func _draw() -> void:
 	var size := get_viewport_rect().size
-	var origin := Vector2(125, size.y - 135)
+	var origin := _joystick_origin if _move_touch != -1 else Vector2(125, size.y - 135)
 	draw_circle(origin, joystick_radius, Color(0.08, 0.10, 0.14, 0.25))
 	draw_arc(origin, joystick_radius, 0, TAU, 48, Color(0.75, 0.82, 0.95, 0.55), 3.0)
 	draw_circle(origin + _joystick_value * joystick_radius, 30, Color(0.72, 0.82, 1.0, 0.55))
