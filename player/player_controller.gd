@@ -275,6 +275,9 @@ func _physics_process(delta: float) -> void:
 	right.y = 0.0
 	right = right.normalized()
 	var direction := (right * input_vector.x + forward * -input_vector.y).normalized()
+	if direction.length() > 0.12 and _avatar_root != null:
+		var facing_y := atan2(-direction.x, -direction.z)
+		_avatar_root.rotation.y = lerp_angle(_avatar_root.rotation.y, facing_y, delta * 10.0)
 	var is_sprinting := Input.is_action_pressed("sprint") or _mobile_sprint
 	var target_speed := sprint_speed if is_sprinting else walk_speed
 	var target_velocity := direction * target_speed
