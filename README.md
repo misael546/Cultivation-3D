@@ -61,4 +61,12 @@ Los recursos gráficos definitivos se incorporarán desde paquetes externos con 
 
 ## Verificación
 
-GitHub Actions incluye una comprobación headless con Godot 4.3 que importa el proyecto, analiza los scripts y arranca la escena principal. La importación de scripts ya pasa. La ejecución headless anterior detectó errores del renderer al inicializar mallas primitivas; se corrigió el orden de creación de las mallas y materiales. La versión con esa corrección aún necesita una nueva ejecución confirmatoria y, además, una prueba visual en Godot y controles táctiles en un dispositivo Android. No se afirma que exista una compilación APK ni una prueba física en dispositivo.
+GitHub Actions valida el proyecto con Godot 4.3:
+- Importa el proyecto y analiza los scripts.
+- Arranca la escena principal sin errores del renderer.
+- Ejecuta `tests/gameplay_smoke_test.gd`: comprueba la escena, la cámara, el movimiento mediante la entrada móvil y la activación/desactivación del mercado al entrar y salir de su zona.
+- Ejecuta `tests/visual_capture.gd` con Xvfb y renderizado por software, y guarda una captura de 640 × 360 como artefacto `cave-visual-capture`.
+
+La última ejecución confirmada pasó las cuatro etapas. La captura también permitió revisar visualmente la iluminación y el material del personaje; se aumentó la luz ambiental y se hizo más visible el cultivador.
+
+Pendiente: probar los gestos táctiles y el rendimiento en un teléfono Android real, crear un APK independiente e integrar los modelos 3D definitivos. La cueva y el personaje siguen siendo un prototipo visual provisional, no el arte final.
