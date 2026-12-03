@@ -16,6 +16,15 @@ var _market_balance: Label
 var _meditate_button: Button
 var _market_button: Button
 
+func _style_panel(panel: PanelContainer) -> void:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.035, 0.045, 0.065, 0.98)
+	style.border_color = Color(0.30, 0.42, 0.55, 0.95)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(14)
+	style.set_content_margin_all(20)
+	panel.add_theme_stylebox_override("panel", style)
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -150,7 +159,8 @@ func _show_market() -> void:
 	_market_panel = PanelContainer.new()
 	_market_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_market_panel.position = Vector2(-260, -230)
-	_market_panel.custom_minimum_size = Vector2(520, 460)
+	_market_panel.custom_minimum_size = Vector2(620, 440)
+	_style_panel(_market_panel)
 	add_child(_market_panel)
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 10)
@@ -168,13 +178,16 @@ func _show_market() -> void:
 		["Amuleto sencillo", "Jade Charm", 300, "Un tesoro básico para el cultivador."]
 	]:
 		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 14)
 		var description := Label.new()
 		description.text = "%s — %s" % [item[0], item[3]]
+		description.custom_minimum_size.x = 360
 		description.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.add_child(description)
 		var buy := Button.new()
 		buy.text = "Comprar %d piedras" % item[2]
+		buy.custom_minimum_size = Vector2(180, 48)
 		buy.pressed.connect(_buy_item.bind(item[1], int(item[2])))
 		row.add_child(buy)
 		layout.add_child(row)
@@ -215,7 +228,8 @@ func _show_inventory() -> void:
 	_inventory_panel = PanelContainer.new()
 	_inventory_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_inventory_panel.position = Vector2(-230, -190)
-	_inventory_panel.custom_minimum_size = Vector2(460, 380)
+	_inventory_panel.custom_minimum_size = Vector2(520, 400)
+	_style_panel(_inventory_panel)
 	add_child(_inventory_panel)
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 10)
