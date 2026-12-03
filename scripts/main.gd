@@ -95,6 +95,16 @@ func _build_cave() -> void:
 	_add_box("ExitLintel", Vector3(0, 3.55, 8.7), Vector3(9.2, 0.6, 0.5), Color(0.20, 0.19, 0.22))
 	_add_exit_barrier()
 	_add_box("InnerRidge", Vector3(0, 4.0, 0), Vector3(10.5, 0.45, 14.0), Color(0.14, 0.15, 0.19))
+	_add_rock(Vector3(-6.25, 0.45, -6.5), Vector3(1.3, 1.0, 1.7), Color(0.22, 0.23, 0.27))
+	_add_rock(Vector3(-6.1, 1.35, -6.0), Vector3(1.0, 1.15, 1.1), Color(0.28, 0.27, 0.29))
+	_add_rock(Vector3(6.15, 0.5, -6.4), Vector3(1.5, 1.1, 1.5), Color(0.19, 0.20, 0.24))
+	_add_rock(Vector3(6.25, 1.45, -5.9), Vector3(0.95, 1.0, 1.1), Color(0.26, 0.25, 0.28))
+	_add_rock(Vector3(-6.2, 0.55, 2.8), Vector3(1.25, 1.15, 1.7), Color(0.24, 0.24, 0.28))
+	_add_rock(Vector3(6.2, 0.5, 3.5), Vector3(1.4, 1.0, 1.3), Color(0.20, 0.21, 0.25))
+	_add_stalactite(Vector3(-3.6, 3.75, -5.8), 0.75)
+	_add_stalactite(Vector3(2.8, 3.8, -6.5), 0.95)
+	_add_stalactite(Vector3(-5.3, 3.75, 2.0), 0.65)
+	_add_stalactite(Vector3(5.0, 3.75, 4.5), 0.8)
 	_add_cave_crystal(Vector3(-5.2, 0.0, -5.4), Color(0.20, 0.72, 1.0))
 	_add_cave_crystal(Vector3(5.0, 0.0, -5.0), Color(0.62, 0.30, 1.0))
 	_add_cave_crystal(Vector3(-5.4, 0.0, 4.5), Color(0.20, 0.72, 1.0))
@@ -168,6 +178,37 @@ func _add_box(node_name: String, box_position: Vector3, box_size: Vector3, color
 	collision.shape = shape
 	body.add_child(collision)
 	add_child(body)
+
+func _add_rock(rock_position: Vector3, rock_scale: Vector3, rock_color: Color) -> void:
+	var rock := MeshInstance3D.new()
+	rock.name = "CaveRock"
+	rock.position = rock_position
+	rock.scale = rock_scale
+	var mesh := SphereMesh.new()
+	mesh.radial_segments = 8
+	mesh.rings = 5
+	rock.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = rock_color
+	material.roughness = 1.0
+	mesh.material = material
+	add_child(rock)
+
+func _add_stalactite(stalactite_position: Vector3, length: float) -> void:
+	var stalactite := MeshInstance3D.new()
+	stalactite.name = "CaveStalactite"
+	stalactite.position = stalactite_position
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.0
+	mesh.bottom_radius = 0.28
+	mesh.height = length
+	mesh.radial_segments = 6
+	stalactite.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.20, 0.21, 0.25)
+	material.roughness = 1.0
+	mesh.material = material
+	add_child(stalactite)
 
 func _add_cave_crystal(crystal_position: Vector3, crystal_color: Color) -> void:
 	var crystal := MeshInstance3D.new()
