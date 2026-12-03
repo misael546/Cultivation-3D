@@ -51,7 +51,7 @@ func _input(event: InputEvent) -> void:
 		if event.index == _move_touch:
 			_update_joystick(event.position)
 		elif event.index == _look_touch and is_instance_valid(player):
-			player.rotate_camera_from_touch(event.position - _look_previous)
+			player.call("rotate_camera_from_touch", event.position - _look_previous)
 			_look_previous = event.position
 	_sync_player_input()
 	queue_redraw()
@@ -62,7 +62,7 @@ func _update_joystick(position: Vector2) -> void:
 
 func _sync_player_input() -> void:
 	if is_instance_valid(player):
-		player.set_mobile_input(_joystick_value, _jump_down, _sprint_down)
+		player.call("set_mobile_input", _joystick_value, _jump_down, _sprint_down)
 
 func _draw() -> void:
 	var size := get_viewport_rect().size
