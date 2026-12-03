@@ -31,8 +31,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_model_root = get_node_or_null("CharacterModel") as Node3D
 	_skeleton = _find_skeleton(_model_root)
-	_hide_imported_meshes(_model_root)
-	_build_stylized_avatar()
+	# Use the authored Quaternius humanoid mesh as the visual base; do not cover it with primitive body parts.
 	if _skeleton != null:
 		for bone_name in ["thigh_l", "thigh_r", "calf_l", "calf_r", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "spine_02", "Head"]:
 			_bone_ids[bone_name] = _skeleton.find_bone(bone_name)
