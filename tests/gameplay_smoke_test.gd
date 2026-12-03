@@ -3,6 +3,14 @@ extends SceneTree
 func _initialize() -> void:
 	call_deferred("_run_smoke_test")
 
+func _find_mesh_instances(node: Node) -> Array[MeshInstance3D]:
+	var found: Array[MeshInstance3D] = []
+	if node is MeshInstance3D and node.mesh != null:
+		found.append(node)
+	for child in node.get_children():
+		found.append_array(_find_mesh_instances(child))
+	return found
+
 func _fail(message: String) -> void:
 	push_error("GAMEPLAY SMOKE TEST: " + message)
 	quit(1)
@@ -33,9 +41,13 @@ func _run_smoke_test() -> void:
 	if world.get_node_or_null("CaveFloor") == null or world.get_node_or_null("SealedExit") == null:
 		_fail("Cave floor or sealed exit is missing.")
 		return
-	var visual := player.get_node_or_null("BodyVisual") as MeshInstance3D
-	if visual == null or visual.mesh == null:
-		_fail("Player visual mesh is missing.")
+	var visual_root := player.get_node_or_null("CharacterModel")
+	if visual_root == null:
+		_fail("Humanoid character model instance is missing.")
+		return
+	var visual_meshes := _find_mesh_instances(visual_root)
+	if visual_meshes.is_empty():
+		_fail("Humanoid model has no visible mesh instances.")
 		return
 
 	var target := player.global_position + Vector3(0.0, 1.0, 0.0)
