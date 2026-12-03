@@ -48,6 +48,6 @@ La conexión al mundo compartido todavía no está implementada. No se simula un
 
 Los recursos gráficos definitivos se incorporarán desde paquetes externos con licencias verificadas. Consulta [ASSET_SOURCES.md](ASSET_SOURCES.md). La cueva y el personaje actuales son únicamente un greybox de programación, no el arte final.
 
-## Verificación pendiente
+## Verificación
 
-El proyecto aún necesita importación y ejecución en Godot 4 para validar el parser GDScript, la interfaz en pantalla real y los controles en un dispositivo Android. No se afirma que exista una compilación APK ni una prueba en dispositivo.
+GitHub Actions incluye una comprobación headless con Godot 4.3 que importa el proyecto, analiza los scripts y arranca la escena principal. La primera ejecución registrada terminó correctamente. Las últimas mejoras posteriores todavía deben pasar una nueva ejecución de CI y, además, se necesita una prueba visual en Godot y controles táctiles en un dispositivo Android. No se afirma que exista una compilación APK ni una prueba física en dispositivo.
