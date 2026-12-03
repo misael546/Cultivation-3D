@@ -21,6 +21,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_hud()
 	if not SaveManager.has_character():
+		if is_instance_valid(player):
+			player.set_physics_process(false)
 		_show_creation()
 	else:
 		_apply_character_appearance()
@@ -109,6 +111,8 @@ func _show_creation() -> void:
 		SaveManager.create_character(chosen_name, path)
 		_creation_panel.queue_free()
 		_creation_panel = null
+		if is_instance_valid(player):
+			player.set_physics_process(true)
 		_apply_character_appearance()
 		_update_hud()
 	)
@@ -141,6 +145,7 @@ func set_near_parchment(is_near: bool) -> void:
 func _toggle_market() -> void:
 	if not _near_parchment:
 		return
+	_close_inventory()
 	market_open = not market_open
 	if market_open:
 		is_meditating = false
