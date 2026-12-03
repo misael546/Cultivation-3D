@@ -73,6 +73,10 @@ func _run_smoke_test() -> void:
 	# Imported armature bone origins use a converted local basis; orientation is reviewed from rendered captures.
 	var min_model_y := INF
 	var max_model_y := -INF
+	var min_model_x := INF
+	var max_model_x := -INF
+	var min_model_z := INF
+	var max_model_z := -INF
 	for mesh_instance in visual_meshes:
 		var local_bounds: AABB = mesh_instance.get_aabb()
 		for corner in [
@@ -88,9 +92,19 @@ func _run_smoke_test() -> void:
 			var world_corner: Vector3 = mesh_instance.global_transform * (local_bounds.position + corner)
 			min_model_y = minf(min_model_y, world_corner.y)
 			max_model_y = maxf(max_model_y, world_corner.y)
-	if max_model_y - min_model_y < 1.0:
-		_fail("Humanoid mesh has unexpectedly small combined world-space bounds.")
+			min_model_x = minf(min_model_x, world_corner.x)
+			max_model_x = maxf(max_model_x, world_corner.x)
+			min_model_z = minf(min_model_z, world_corner.z)
+			max_model_z = maxf(max_model_z, world_corner.z)
+	var model_height := max_model_y - min_model_y
+	if model_height < 1.0 or min_model_y < -0.35 or max_model_y > 3.0:
+		_fail("Humanoid mesh is not upright/on the player: world Y bounds %.2f..%.2f." % [min_model_y, max_model_y])
 		return
+	var model_center := Vector3((min_model_x + max_model_x) * 0.5, (min_model_y + max_model_y) * 0.5, (min_model_z + max_model_z) * 0.5)
+	if Vector2(model_center.x - player.global_position.x, model_center.z - player.global_position.z).length() > 1.0:
+		_fail("Humanoid mesh is detached from the player body: center %s." % model_center)
+		return
+	print("HUMANOID WORLD BOUNDS: y=%.2f..%.2f height=%.2f center=%s" % [min_model_y, max_model_y, model_height, model_center])
 	var left_arm_pose := skeleton.get_bone_pose_rotation(skeleton.find_bone("upperarm_l"))
 	if left_arm_pose.is_equal_approx(Quaternion.IDENTITY):
 		_fail("Procedural idle pose did not lower the humanoid arms.")
