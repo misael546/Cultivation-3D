@@ -198,6 +198,7 @@ func _add_stalactite(stalactite_position: Vector3, length: float) -> void:
 	var stalactite := MeshInstance3D.new()
 	stalactite.name = "CaveStalactite"
 	stalactite.position = stalactite_position
+	stalactite.rotation_degrees.x = 180.0
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = 0.0
 	mesh.bottom_radius = 0.28
@@ -263,6 +264,7 @@ func _add_exit_barrier() -> void:
 	var plane := BoxMesh.new()
 	plane.size = Vector3(8.9, 3.25, 0.18)
 	barrier_mesh.mesh = plane
+	barrier_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var barrier_material := StandardMaterial3D.new()
 	barrier_material.albedo_color = Color(0.10, 0.38, 0.68, 0.22)
 	barrier_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -270,6 +272,7 @@ func _add_exit_barrier() -> void:
 	barrier_material.emission = Color(0.06, 0.28, 0.65) * 0.65
 	barrier_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	plane.material = barrier_material
+	barrier_mesh.material_override = barrier_material
 	barrier.add_child(barrier_mesh)
 	var barrier_collision := CollisionShape3D.new()
 	var barrier_shape := BoxShape3D.new()
