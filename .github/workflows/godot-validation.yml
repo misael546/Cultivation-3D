@@ -9,6 +9,7 @@ on:
 jobs:
   import-and-start:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     container:
       image: barichello/godot-ci:4.3
     steps:
@@ -41,9 +42,11 @@ jobs:
           cat /tmp/godot-visual.log
           if grep -Eq 'SCRIPT ERROR|ERROR:' /tmp/godot-visual.log; then exit 1; fi
           test -s /tmp/cultivation-visuals/01-cave-main.png
-          test -s /tmp/cultivation-visuals/02-cave-rotated.png
-          test -s /tmp/cultivation-visuals/03-market-panel.png
-          test -s /tmp/cultivation-visuals/04-inventory-panel.png
+          test -s /tmp/cultivation-visuals/02-character-closeup.png
+          test -s /tmp/cultivation-visuals/03-cave-rotated.png
+          test -s /tmp/cultivation-visuals/04-market-panel.png
+          test -s /tmp/cultivation-visuals/05-inventory-panel.png
+          test -s /tmp/cultivation-visuals/06-mobile-controls.png
           mkdir -p "$GITHUB_WORKSPACE/artifacts"
           cp /tmp/cultivation-visuals/*.png "$GITHUB_WORKSPACE/artifacts/"
       - name: Upload cave screenshot
