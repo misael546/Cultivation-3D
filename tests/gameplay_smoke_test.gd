@@ -52,9 +52,17 @@ func _run_smoke_test() -> void:
 	if world.get_node_or_null("CaveFloor") == null or world.get_node_or_null("SealedExit") == null:
 		_fail("Cave floor or sealed exit is missing.")
 		return
+	var stylized_avatar := player.get_node_or_null("StylizedCultivator") as Node3D
+	if stylized_avatar == null:
+		_fail("Custom cultivator avatar is missing.")
+		return
+	var avatar_meshes := _find_mesh_instances(stylized_avatar)
+	if avatar_meshes.size() < 20:
+		_fail("Custom cultivator avatar is missing visible design pieces.")
+		return
 	var visual_root := player.get_node_or_null("CharacterModel")
 	if visual_root == null:
-		_fail("Humanoid character model instance is missing.")
+		_fail("Imported humanoid rig is missing.")
 		return
 	var visual_meshes := _find_mesh_instances(visual_root)
 	if visual_meshes.is_empty():
