@@ -60,7 +60,7 @@ func _run_smoke_test() -> void:
 	if visual_meshes.size() < 20:
 		_fail("Custom cultivator avatar is missing its detailed design pieces.")
 		return
-	var skeleton := _find_skeleton(visual_root)
+	var skeleton := _find_skeleton(player.get_node_or_null("CharacterModel"))
 	if skeleton == null or skeleton.find_bone("upperarm_l") < 0 or skeleton.find_bone("thigh_l") < 0:
 		_fail("Humanoid skeleton is missing expected arm or leg bones.")
 		return
