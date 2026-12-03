@@ -52,15 +52,13 @@ func _run_smoke_test() -> void:
 	if world.get_node_or_null("CaveFloor") == null or world.get_node_or_null("SealedExit") == null:
 		_fail("Cave floor or sealed exit is missing.")
 		return
-	# The visual overhaul now uses the authored humanoid GLB directly instead of
-	# requiring the retired primitive-built StylizedCultivator node.
-	var visual_root := player.get_node_or_null("CharacterModel")
+	var visual_root := player.get_node_or_null("StylizedCultivator")
 	if visual_root == null:
-		_fail("Imported humanoid rig is missing.")
+		_fail("Custom cultivator avatar is missing.")
 		return
 	var visual_meshes := _find_mesh_instances(visual_root)
-	if visual_meshes.is_empty():
-		_fail("Humanoid model has no visible mesh instances.")
+	if visual_meshes.size() < 20:
+		_fail("Custom cultivator avatar is missing its detailed design pieces.")
 		return
 	var skeleton := _find_skeleton(visual_root)
 	if skeleton == null or skeleton.find_bone("upperarm_l") < 0 or skeleton.find_bone("thigh_l") < 0:
@@ -98,11 +96,11 @@ func _run_smoke_test() -> void:
 			max_model_z = maxf(max_model_z, world_corner.z)
 	var model_height := max_model_y - min_model_y
 	if model_height < 1.0 or min_model_y < -0.35 or max_model_y > 3.0:
-		_fail("Humanoid mesh is not upright/on the player: world Y bounds %.2f..%.2f." % [min_model_y, max_model_y])
+		_fail("Cultivator avatar is not upright/on the player: world Y bounds %.2f..%.2f." % [min_model_y, max_model_y])
 		return
 	var model_center := Vector3((min_model_x + max_model_x) * 0.5, (min_model_y + max_model_y) * 0.5, (min_model_z + max_model_z) * 0.5)
 	if Vector2(model_center.x - player.global_position.x, model_center.z - player.global_position.z).length() > 1.0:
-		_fail("Humanoid mesh is detached from the player body: center %s." % model_center)
+		_fail("Cultivator avatar is detached from the player body: center %s." % model_center)
 		return
 	print("HUMANOID WORLD BOUNDS: y=%.2f..%.2f height=%.2f center=%s" % [min_model_y, max_model_y, model_height, model_center])
 	var left_arm_pose := skeleton.get_bone_pose_rotation(skeleton.find_bone("upperarm_l"))
@@ -238,5 +236,5 @@ func _run_smoke_test() -> void:
 	if save_manager.get_position().distance_to(saved_position) > 0.01:
 		_fail("Local save did not restore the player's position.")
 
-	print("GAMEPLAY SMOKE TEST PASSED: humanoid rig, procedural idle, camera, movement, sprint, jump, exit and wall collisions, parchment, meditation, market, Qi pill, breakthrough and local save.")
+	print("GAMEPLAY SMOKE TEST PASSED: detailed cultivator avatar, humanoid rig, procedural idle, camera, movement, sprint, jump, exit and wall collisions, parchment, meditation, market, Qi pill, breakthrough and local save.")
 	quit(0)
