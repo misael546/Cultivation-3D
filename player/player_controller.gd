@@ -68,6 +68,9 @@ func _build_stylized_avatar() -> void:
 	add_child(_avatar_root)
 	var robe := _avatar_material(Color(0.035, 0.28, 0.32))
 	var trim := _avatar_material(Color(0.10, 0.48, 0.46))
+	var jade_light := _avatar_material(Color(0.20, 0.66, 0.57), 0.18)
+	var dark_teal := _avatar_material(Color(0.018, 0.16, 0.20))
+	var thread := _avatar_material(Color(0.94, 0.75, 0.36), 0.32)
 	var gold := _avatar_material(Color(0.84, 0.59, 0.22), 0.55)
 	var skin := _avatar_material(Color(0.76, 0.49, 0.35))
 	var hair := _avatar_material(Color(0.055, 0.045, 0.065))
@@ -109,7 +112,14 @@ func _build_stylized_avatar() -> void:
 	var headband := TorusMesh.new()
 	headband.inner_radius = 0.218
 	headband.outer_radius = 0.245
-	_avatar_part(_avatar_root, "GoldHeadband", headband, Vector3(0, 1.91, 0.005), Vector3(1.0, 0.42, 0.92), gold)
+	var headband_part := MeshInstance3D.new()
+	headband_part.name = "GoldHeadband"
+	headband_part.mesh = headband
+	headband_part.position = Vector3(0, 1.91, 0.005)
+	headband_part.rotation_degrees.x = 90.0
+	headband_part.scale = Vector3(1.0, 0.92, 0.82)
+	headband_part.material_override = gold
+	_avatar_root.add_child(headband_part)
 	var forehead_jade := SphereMesh.new()
 	forehead_jade.radius = 0.045
 	forehead_jade.height = 0.07
@@ -153,7 +163,14 @@ func _build_stylized_avatar() -> void:
 	var collar := TorusMesh.new()
 	collar.inner_radius = 0.22
 	collar.outer_radius = 0.255
-	_avatar_part(_avatar_root, "GoldCollar", collar, Vector3(0, 1.48, 0), Vector3(1.0, 0.65, 0.82), gold)
+	var collar_part := MeshInstance3D.new()
+	collar_part.name = "GoldCollar"
+	collar_part.mesh = collar
+	collar_part.position = Vector3(0, 1.48, 0)
+	collar_part.rotation_degrees.x = 90.0
+	collar_part.scale = Vector3(1.0, 0.82, 0.72)
+	collar_part.material_override = gold
+	_avatar_root.add_child(collar_part)
 	var chest_seal := CylinderMesh.new()
 	chest_seal.top_radius = 0.075
 	chest_seal.bottom_radius = 0.075
@@ -198,6 +215,59 @@ func _build_stylized_avatar() -> void:
 	sash_tail_part.rotation_degrees.z = -12.0
 	sash_tail_part.material_override = gold
 	_avatar_root.add_child(sash_tail_part)
+	# Fine layered robe panels and embroidered cultivation motifs.
+	var front_panel := BoxMesh.new()
+	front_panel.size = Vector3(0.22, 0.54, 0.018)
+	_avatar_part(_avatar_root, "InnerRobePanel", front_panel, Vector3(0.0, 1.03, -0.252), Vector3.ONE, dark_teal)
+	for row in range(3):
+		var stitch := SphereMesh.new()
+		stitch.radius = 0.022
+		stitch.height = 0.035
+		_avatar_part(_avatar_root, "RobeEmbroidery", stitch, Vector3(0.0, 0.88 + row * 0.13, -0.267), Vector3(1.0, 1.0, 0.45), thread)
+	var shoulder_seam := BoxMesh.new()
+	shoulder_seam.size = Vector3(0.40, 0.035, 0.025)
+	var shoulder_seam_part := MeshInstance3D.new()
+	shoulder_seam_part.name = "ShoulderSeam"
+	shoulder_seam_part.mesh = shoulder_seam
+	shoulder_seam_part.position = Vector3(0, 1.39, -0.205)
+	shoulder_seam_part.material_override = thread
+	_avatar_root.add_child(shoulder_seam_part)
+	# A tied rear ponytail gives the silhouette depth from side and back views.
+	var ponytail := CapsuleMesh.new()
+	ponytail.radius = 0.075
+	ponytail.height = 0.48
+	var ponytail_part := MeshInstance3D.new()
+	ponytail_part.name = "LongPonytail"
+	ponytail_part.mesh = ponytail
+	ponytail_part.position = Vector3(0, 1.78, 0.24)
+	ponytail_part.rotation_degrees.x = -18.0
+	ponytail_part.material_override = hair
+	_avatar_root.add_child(ponytail_part)
+	var hair_tie := TorusMesh.new()
+	hair_tie.inner_radius = 0.065
+	hair_tie.outer_radius = 0.085
+	var hair_tie_part := MeshInstance3D.new()
+	hair_tie_part.name = "GoldHairTie"
+	hair_tie_part.mesh = hair_tie
+	hair_tie_part.position = Vector3(0, 1.98, 0.12)
+	hair_tie_part.rotation_degrees.x = 90.0
+	hair_tie_part.material_override = gold
+	_avatar_root.add_child(hair_tie_part)
+	# Sleeve piping and small jade clasps add readable detail without bulky shapes.
+	for side in [-1.0, 1.0]:
+		var sleeve_band := TorusMesh.new()
+		sleeve_band.inner_radius = 0.105
+		sleeve_band.outer_radius = 0.125
+		var sleeve_band_part := MeshInstance3D.new()
+		sleeve_band_part.name = "SleeveGoldPiping"
+		sleeve_band_part.mesh = sleeve_band
+		sleeve_band_part.position = Vector3(side * 0.39, 1.22, 0.0)
+		sleeve_band_part.rotation_degrees.z = 90.0
+		sleeve_band_part.material_override = thread
+		_avatar_root.add_child(sleeve_band_part)
+	var clasp := BoxMesh.new()
+	clasp.size = Vector3(0.09, 0.055, 0.035)
+	_avatar_part(_avatar_root, "JadeBeltClasp", clasp, Vector3(0.0, 0.91, -0.27), Vector3.ONE, jade_light)
 	var belt_pouch := SphereMesh.new()
 	belt_pouch.radius = 0.105
 	belt_pouch.height = 0.17
