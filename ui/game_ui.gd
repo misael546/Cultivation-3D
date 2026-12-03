@@ -29,6 +29,11 @@ func _ready() -> void:
 	_update_hud()
 
 func _process(delta: float) -> void:
+	if is_meditating and is_instance_valid(player):
+		var horizontal_speed := Vector2(player.velocity.x, player.velocity.z).length()
+		if horizontal_speed > 0.2 or not player.is_on_floor():
+			is_meditating = false
+			_meditate_button.text = "Meditar"
 	if is_meditating and SaveManager.has_character():
 		SaveManager.data["qi"] = minf(float(SaveManager.data.get("qi", 0.0)) + delta * 1.5, float(SaveManager.data.get("qi_max", 100.0)))
 		_save_timer += delta
@@ -213,6 +218,8 @@ func _close_market() -> void:
 
 
 func _toggle_inventory() -> void:
+	is_meditating = false
+	_meditate_button.text = "Meditar"
 	if is_instance_valid(_inventory_panel):
 		_close_inventory()
 	else:
