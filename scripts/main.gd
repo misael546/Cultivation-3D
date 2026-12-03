@@ -4,7 +4,6 @@ extends Node3D
 const PLAYER_SCENE: PackedScene = preload("res://player/player.tscn")
 const MOBILE_CONTROLS_SCRIPT: Script = preload("res://ui/mobile_controls.gd")
 const GAME_UI_SCRIPT: Script = preload("res://ui/game_ui.gd")
-const INTERACTION_SCRIPT: Script = preload("res://scripts/interaction_zone.gd")
 
 var _player: CharacterBody3D
 var _save_elapsed := 0.0
@@ -39,18 +38,16 @@ func _ready() -> void:
 	game_ui.player = _player
 	game_ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui_layer.add_child(game_ui)
-	var parchment_zone := get_node("Parchment/InteractionZone") as Area3D
-	var interaction := parchment_zone.get_script()
-	# The Area3D script handles enter/exit signals; the UI never exposes the market outside this radius.
-	parchment_zone.body_entered.connect(interaction.new()._on_body_entered)
-	parchment_zone.body_exited.connect(interaction.new()._on_body_exited)
-	var interaction_instance = interaction.new()
-	interaction_instance.configure(game_ui)
-	parchment_zone.body_entered.disconnect(parchment_zone.body_entered.get_connections()[0].callable)
-	parchment_zone.body_exited.disconnect(parchment_zone.body_exited.get_connections()[0].callable)
-	parchment_zone.body_entered.connect(interaction_instance._on_body_entered)
-	parchment_zone.body_exited.connect(interaction_instance._on_body_exited)
-	_apply_character_appearance(game_ui)
+	var parchment_zone := get_node("ParchmentInteractionZone") as Area3D
+	parchment_zone.body_entered.connect(func(body: Node3D) -> void:
+		if body.is_in_group("player"):
+			game_ui.set_near_parchment(true)
+	)
+	parchment_zone.body_exited.connect(func(body: Node3D) -> void:
+		if body.is_in_group("player"):
+			game_ui.set_near_parchment(false)
+	)
+		_apply_character_appearance(game_ui)
 
 func _process(delta: float) -> void:
 	if SaveManager.has_character() and is_instance_valid(_player):
@@ -132,10 +129,8 @@ func _build_fixed_parchment() -> void:
 	shape.radius = 2.4
 	collision.shape = shape
 	zone.add_child(collision)
-	var zone_script := INTERACTION_SCRIPT.new()
-	zone_script.configure(null)
-	zone.set_script(INTERACTION_SCRIPT)
-	stand.add_child(zone)
+	zone.name = "ParchmentInteractionZone"
+	add_child(zone)
 
 func _add_box(node_name: String, box_position: Vector3, box_size: Vector3, color: Color) -> void:
 	var body := StaticBody3D.new()
