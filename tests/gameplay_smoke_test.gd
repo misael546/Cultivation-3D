@@ -121,6 +121,29 @@ func _run_smoke_test() -> void:
 		_fail("Mobile sprint input did not reach sprint speed.")
 		return
 
+	# The sealed cave exit must physically stop the player.
+	camera_pivot.rotation = Vector3.ZERO
+	player.velocity = Vector3.ZERO
+	player.global_position = Vector3(0.0, 0.15, 7.0)
+	player.call("set_mobile_input", Vector2(0.0, -1.0), false, false)
+	for frame in range(60):
+		await physics_frame
+	player.call("set_mobile_input", Vector2.ZERO, false, false)
+	if player.global_position.z >= 8.1:
+		_fail("Player passed through the sealed cave exit barrier.")
+		return
+
+	# Cave side walls must also block movement.
+	player.velocity = Vector3.ZERO
+	player.global_position = Vector3(6.0, 0.15, 0.0)
+	player.call("set_mobile_input", Vector2(1.0, 0.0), false, false)
+	for frame in range(60):
+		await physics_frame
+	player.call("set_mobile_input", Vector2.ZERO, false, false)
+	if player.global_position.x >= 6.5:
+		_fail("Player passed through the cave side wall.")
+		return
+
 	player.velocity = Vector3.ZERO
 	player.global_position = Vector3(3.0, 0.15, -2.5)
 	for frame in range(3):
@@ -169,5 +192,12 @@ func _run_smoke_test() -> void:
 	if int(save_manager.data.get("realm_index", 0)) != 1 or float(save_manager.data.get("qi", -1.0)) != 0.0:
 		_fail("Breakthrough did not advance the realm and reset Qi.")
 
-	print("GAMEPLAY SMOKE TEST PASSED: humanoid rig, procedural idle, camera, movement, sprint, jump, parchment, meditation, market, Qi pill and breakthrough.")
+	var saved_position := Vector3(1.25, 0.15, -3.5)
+	save_manager.set_position(saved_position)
+	save_manager.save_game()
+	save_manager.load_game()
+	if save_manager.get_position().distance_to(saved_position) > 0.01:
+		_fail("Local save did not restore the player's position.")
+
+	print("GAMEPLAY SMOKE TEST PASSED: humanoid rig, procedural idle, camera, movement, sprint, jump, exit and wall collisions, parchment, meditation, market, Qi pill, breakthrough and local save.")
 	quit(0)
