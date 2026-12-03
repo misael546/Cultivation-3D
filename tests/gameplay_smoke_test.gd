@@ -1,0 +1,78 @@
+extends SceneTree
+
+func _initialize() -> void:
+	call_deferred("_run_smoke_test")
+
+func _fail(message: String) -> void:
+	push_error("GAMEPLAY SMOKE TEST: " + message)
+	quit(1)
+
+func _run_smoke_test() -> void:
+	var save_manager := root.get_node_or_null("SaveManager")
+	if save_manager == null:
+		_fail("SaveManager autoload is missing.")
+		return
+	save_manager.create_character("CI Test", "light")
+
+	var packed_scene := load("res://scenes/main.tscn") as PackedScene
+	if packed_scene == null:
+		_fail("Main scene could not be loaded.")
+		return
+	var world := packed_scene.instantiate() as Node3D
+	root.add_child(world)
+	await process_frame
+
+	var player := world.get_node_or_null("Player") as CharacterBody3D
+	if player == null:
+		_fail("Player was not created.")
+		return
+	var camera := player.get_node_or_null("CameraPivot/Camera3D") as Camera3D
+	if camera == null or not camera.current:
+		_fail("Third-person camera is missing or not current.")
+		return
+	if world.get_node_or_null("CaveFloor") == null or world.get_node_or_null("SealedExit") == null:
+		_fail("Cave floor or sealed exit is missing.")
+		return
+	var visual := player.get_node_or_null("BodyVisual") as MeshInstance3D
+	if visual == null or visual.mesh == null:
+		_fail("Player visual mesh is missing.")
+		return
+
+	var target := player.global_position + Vector3(0.0, 1.0, 0.0)
+	var camera_direction := -camera.global_transform.basis.z
+	if camera_direction.dot(camera.global_position.direction_to(target)) < 0.8:
+		_fail("Camera is not aimed toward the player.")
+		return
+
+	var start_z := player.global_position.z
+	player.call("set_mobile_input", Vector2(0.0, -1.0), false, false)
+	for frame in range(30):
+		await physics_frame
+	player.call("set_mobile_input", Vector2.ZERO, false, false)
+	if player.global_position.z >= start_z - 0.2:
+		_fail("Forward mobile input did not move the player.")
+		return
+
+	player.velocity = Vector3.ZERO
+	player.global_position = Vector3(3.0, 0.15, -2.5)
+	for frame in range(3):
+		await physics_frame
+	var game_ui := world.get_node_or_null("GameInterface/GameUI") as Control
+	if game_ui == null:
+		_fail("Game UI is missing.")
+		return
+	var market_button := game_ui.get("_market_button") as Button
+	if market_button == null or not market_button.visible:
+		_fail("Parchment market did not appear inside its interaction zone.")
+		return
+
+	player.global_position = Vector3(0.0, 0.15, 2.0)
+	player.velocity = Vector3.ZERO
+	for frame in range(3):
+		await physics_frame
+	if market_button.visible:
+		_fail("Parchment market stayed visible after leaving its zone.")
+		return
+
+	print("GAMEPLAY SMOKE TEST PASSED: scene, camera, mobile movement, and parchment interaction.")
+	quit(0)
