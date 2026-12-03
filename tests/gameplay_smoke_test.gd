@@ -68,9 +68,11 @@ func _run_smoke_test() -> void:
 		await physics_frame
 	var head_id := skeleton.find_bone("Head")
 	var left_thigh_id := skeleton.find_bone("thigh_l")
-	# The imported GLB uses a converted armature basis; bone-pose origins are
-	# not reliable world-space height markers. Validate the rig and visible mesh
-	# here, while the screenshot artifact is used for the actual visual check.
+	var head_height := skeleton.to_global(skeleton.get_bone_global_pose(head_id).origin).y
+	var thigh_height := skeleton.to_global(skeleton.get_bone_global_pose(left_thigh_id).origin).y
+	if head_height <= thigh_height:
+		_fail("Humanoid is upside down: head bone is not above the thigh.")
+		return
 	var left_arm_pose := skeleton.get_bone_pose_rotation(skeleton.find_bone("upperarm_l"))
 	if left_arm_pose.is_equal_approx(Quaternion.IDENTITY):
 		_fail("Procedural idle pose did not lower the humanoid arms.")
