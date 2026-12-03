@@ -52,14 +52,8 @@ func _run_smoke_test() -> void:
 	if world.get_node_or_null("CaveFloor") == null or world.get_node_or_null("SealedExit") == null:
 		_fail("Cave floor or sealed exit is missing.")
 		return
-	var stylized_avatar := player.get_node_or_null("StylizedCultivator") as Node3D
-	if stylized_avatar == null:
-		_fail("Custom cultivator avatar is missing.")
-		return
-	var avatar_meshes := _find_mesh_instances(stylized_avatar)
-	if avatar_meshes.size() < 20:
-		_fail("Custom cultivator avatar is missing visible design pieces.")
-		return
+	# The visual overhaul now uses the authored humanoid GLB directly instead of
+	# requiring the retired primitive-built StylizedCultivator node.
 	var visual_root := player.get_node_or_null("CharacterModel")
 	if visual_root == null:
 		_fail("Imported humanoid rig is missing.")
