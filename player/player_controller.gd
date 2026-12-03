@@ -106,9 +106,9 @@ func _build_stylized_avatar() -> void:
 	# Long, swept side locks and a fitted gold headband give the cultivator a clear silhouette.
 	for side in [-1.0, 1.0]:
 		var lock := CapsuleMesh.new()
-		lock.radius = 0.038
-		lock.height = 0.30
-		_avatar_part(_avatar_root, "LongHairLock", lock, Vector3(side * 0.225, 1.66, 0.095), Vector3(0.82, 1.0, 0.82), hair)
+		lock.radius = 0.032
+		lock.height = 0.23
+		_avatar_part(_avatar_root, "LongHairLock", lock, Vector3(side * 0.215, 1.68, 0.035), Vector3(0.78, 1.0, 0.72), hair)
 	var headband := TorusMesh.new()
 	headband.inner_radius = 0.215
 	headband.outer_radius = 0.235
@@ -116,7 +116,7 @@ func _build_stylized_avatar() -> void:
 	headband_part.name = "GoldHeadband"
 	headband_part.mesh = headband
 	headband_part.position = Vector3(0, 1.915, 0.012)
-	headband_part.rotation_degrees.x = 90.0
+	headband_part.rotation_degrees.x = 0.0
 	headband_part.scale = Vector3(1.0, 0.92, 0.82)
 	headband_part.material_override = gold
 	_avatar_root.add_child(headband_part)
@@ -167,7 +167,7 @@ func _build_stylized_avatar() -> void:
 	collar_part.name = "GoldCollar"
 	collar_part.mesh = collar
 	collar_part.position = Vector3(0, 1.48, 0)
-	collar_part.rotation_degrees.x = 90.0
+	collar_part.rotation_degrees.x = 0.0
 	collar_part.scale = Vector3(1.0, 0.82, 0.72)
 	collar_part.material_override = gold
 	_avatar_root.add_child(collar_part)
@@ -234,23 +234,23 @@ func _build_stylized_avatar() -> void:
 	_avatar_root.add_child(shoulder_seam_part)
 	# A tied rear ponytail gives the silhouette depth from side and back views.
 	var ponytail := CapsuleMesh.new()
-	ponytail.radius = 0.038
-	ponytail.height = 0.34
+	ponytail.radius = 0.032
+	ponytail.height = 0.28
 	var ponytail_part := MeshInstance3D.new()
 	ponytail_part.name = "LongPonytail"
 	ponytail_part.mesh = ponytail
-	ponytail_part.position = Vector3(0, 1.70, 0.30)
-	ponytail_part.rotation_degrees.x = -12.0
+	ponytail_part.position = Vector3(0, 1.70, 0.275)
+	ponytail_part.rotation_degrees.x = -8.0
 	ponytail_part.material_override = hair
 	_avatar_root.add_child(ponytail_part)
 	var hair_tie := TorusMesh.new()
-	hair_tie.inner_radius = 0.065
-	hair_tie.outer_radius = 0.085
+	hair_tie.inner_radius = 0.045
+	hair_tie.outer_radius = 0.060
 	var hair_tie_part := MeshInstance3D.new()
 	hair_tie_part.name = "GoldHairTie"
 	hair_tie_part.mesh = hair_tie
 	hair_tie_part.position = Vector3(0, 1.98, 0.12)
-	hair_tie_part.rotation_degrees.x = 90.0
+	hair_tie_part.rotation_degrees.x = 0.0
 	hair_tie_part.material_override = gold
 	_avatar_root.add_child(hair_tie_part)
 	# Sleeve piping and small jade clasps add readable detail without bulky shapes.
