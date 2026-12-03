@@ -56,11 +56,11 @@ func _capture_cave() -> void:
 	var crystal_count := 0
 	var rock_count := 0
 	for visual_node in world.find_children("*", "MeshInstance3D", true, false):
-		if visual_node.name == "SpiritCrystal":
+		if visual_node.name.begins_with("SpiritCrystal"):
 			crystal_count += 1
-		elif visual_node.name == "CaveRock":
+		elif visual_node.name.begins_with("CaveRock"):
 			rock_count += 1
-		elif visual_node.name == "RockDebris" and visual_node.global_position.y > 0.35:
+		elif visual_node.name.begins_with("RockDebris") and visual_node.global_position.y > 0.35:
 			_fail("Cave rock debris is floating above the floor.")
 			return
 	if crystal_count < 18:
