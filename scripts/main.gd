@@ -130,6 +130,12 @@ func _build_cave() -> void:
 	_add_stalactite(Vector3(2.8, 3.8, -6.5), 0.95)
 	_add_stalactite(Vector3(-5.3, 3.75, 2.0), 0.65)
 	_add_stalactite(Vector3(5.0, 3.75, 4.5), 0.8)
+	_add_stalactite(Vector3(-1.4, 3.8, -7.0), 0.55)
+	_add_stalactite(Vector3(1.1, 3.8, -6.8), 0.72)
+	_add_stalactite(Vector3(-6.0, 3.7, -2.5), 0.48)
+	_add_stalactite(Vector3(6.0, 3.7, 1.0), 0.58)
+	_add_stalagmite(Vector3(-2.0, 0.0, -7.4), 0.55)
+	_add_stalagmite(Vector3(1.6, 0.0, -7.2), 0.62)
 	_add_cave_crystal(Vector3(-5.2, 0.0, -5.4), Color(0.20, 0.72, 1.0))
 	_add_cave_crystal(Vector3(5.0, 0.0, -5.0), Color(0.62, 0.30, 1.0))
 	_add_cave_crystal(Vector3(-5.4, 0.0, 4.5), Color(0.20, 0.72, 1.0))
@@ -160,17 +166,43 @@ func _build_fixed_parchment() -> void:
 	pedestal_collision.shape = pedestal_shape
 	pedestal_collision.position.y = 0.325
 	stand.add_child(pedestal_collision)
-	var scroll := MeshInstance3D.new()
-	var scroll_mesh := BoxMesh.new()
-	scroll_mesh.size = Vector3(0.65, 0.9, 0.08)
-	scroll.position = Vector3(0, 1.05, 0)
-	scroll.mesh = scroll_mesh
 	var scroll_material := StandardMaterial3D.new()
-	scroll_material.albedo_color = Color(0.78, 0.62, 0.34)
-	scroll_material.emission_enabled = true
-	scroll_material.emission = Color(0.18, 0.10, 0.025)
+	scroll_material.albedo_color = Color(0.88, 0.75, 0.48)
+	scroll_material.roughness = 0.92
+	var scroll := MeshInstance3D.new()
+	scroll.name = "AncientParchment"
+	var scroll_mesh := BoxMesh.new()
+	scroll_mesh.size = Vector3(0.64, 0.78, 0.035)
+	scroll.position = Vector3(0, 1.12, -0.055)
+	scroll.mesh = scroll_mesh
 	scroll_mesh.material = scroll_material
 	stand.add_child(scroll)
+	for y_offset in [0.70, 1.54]:
+		var roller := MeshInstance3D.new()
+		var roller_mesh := CylinderMesh.new()
+		roller_mesh.top_radius = 0.055
+		roller_mesh.bottom_radius = 0.055
+		roller_mesh.height = 0.82
+		roller_mesh.radial_segments = 8
+		roller.mesh = roller_mesh
+		roller.rotation_degrees.z = 90.0
+		roller.position = Vector3(0, y_offset, -0.08)
+		var roller_material := StandardMaterial3D.new()
+		roller_material.albedo_color = Color(0.27, 0.14, 0.065)
+		roller_material.roughness = 0.55
+		roller_mesh.material = roller_material
+		stand.add_child(roller)
+	var seal := MeshInstance3D.new()
+	var seal_mesh := SphereMesh.new()
+	seal_mesh.radius = 0.09
+	seal_mesh.height = 0.12
+	seal.position = Vector3(0, 1.10, -0.105)
+	seal.mesh = seal_mesh
+	var seal_material := StandardMaterial3D.new()
+	seal_material.albedo_color = Color(0.64, 0.16, 0.11)
+	seal_material.metallic = 0.35
+	seal_mesh.material = seal_material
+	stand.add_child(seal)
 	add_child(stand)
 
 	var zone := Area3D.new()
@@ -231,7 +263,7 @@ float fbm(vec2 p) {
 	return v;
 }
 void fragment() {
-	vec2 p = UV * 7.0;
+	vec2 p = UV * 18.0;
 	vec2 cell = floor(p);
 	vec2 local = fract(p);
 	float nearest = 10.0;
@@ -250,9 +282,9 @@ void fragment() {
 			}
 		}
 	}
-	float seams = smoothstep(0.025, 0.085, second - nearest);
+	float seams = smoothstep(0.018, 0.052, second - nearest);
 	float grain = fbm(p * 2.8);
-	float fleck = noise2(p * 17.0) * 0.10;
+	float fleck = noise2(p * 31.0) * 0.12;
 	vec3 stone = base_color.rgb * mix(0.72, 1.16, grain + fleck);
 	ALBEDO = stone * mix(0.42, 1.0, seams);
 	ROUGHNESS = 0.96;
