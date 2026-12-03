@@ -2,7 +2,7 @@ name: Godot validation
 
 concurrency:
   group: godot-validation-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 on:
   push:
@@ -25,23 +25,26 @@ jobs:
           godot --headless --editor --path . --quit > /tmp/godot-import.log 2>&1 || { cat /tmp/godot-import.log; exit 1; }
           cat /tmp/godot-import.log
           if grep -Eq 'SCRIPT ERROR|ERROR:' /tmp/godot-import.log; then exit 1; fi
-      - name: Start main scene headlessly
+      - name: Install software renderer
         shell: bash
         run: |
-          godot --headless --path . --quit-after 5 > /tmp/godot-start.log 2>&1 || { cat /tmp/godot-start.log; exit 1; }
+          apt-get update -qq
+          apt-get install -y xvfb libgl1-mesa-dri
+      - name: Start main scene with software renderer
+        shell: bash
+        run: |
+          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 godot --audio-driver Dummy --path . --quit-after 5 > /tmp/godot-start.log 2>&1 || { cat /tmp/godot-start.log; exit 1; }
           cat /tmp/godot-start.log
           if grep -Eq 'SCRIPT ERROR|ERROR:' /tmp/godot-start.log; then exit 1; fi
       - name: Gameplay smoke test
         shell: bash
         run: |
-          godot --headless --path . --script tests/gameplay_smoke_test.gd > /tmp/godot-gameplay.log 2>&1 || { cat /tmp/godot-gameplay.log; exit 1; }
+          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 godot --audio-driver Dummy --path . --script tests/gameplay_smoke_test.gd > /tmp/godot-gameplay.log 2>&1 || { cat /tmp/godot-gameplay.log; exit 1; }
           cat /tmp/godot-gameplay.log
           if grep -Eq 'SCRIPT ERROR|ERROR:' /tmp/godot-gameplay.log; then exit 1; fi
       - name: Capture cave graphics
         shell: bash
         run: |
-          apt-get update -qq
-          apt-get install -y xvfb libgl1-mesa-dri
           xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 godot --audio-driver Dummy --path . --script tests/visual_capture.gd > /tmp/godot-visual.log 2>&1 || { cat /tmp/godot-visual.log; exit 1; }
           cat /tmp/godot-visual.log
           if grep -Eq 'SCRIPT ERROR|ERROR:' /tmp/godot-visual.log; then exit 1; fi
@@ -53,7 +56,7 @@ jobs:
           test -s /tmp/cultivation-visuals/06-mobile-controls.png
           mkdir -p "$GITHUB_WORKSPACE/artifacts"
           cp /tmp/cultivation-visuals/*.png "$GITHUB_WORKSPACE/artifacts/"
-      - name: Upload cave screenshot
+      - name: Upload cave screenshots
         uses: actions/upload-artifact@v4
         with:
           name: cave-visual-capture
