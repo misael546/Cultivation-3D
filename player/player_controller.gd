@@ -25,9 +25,23 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_model_root = get_node_or_null("CharacterModel") as Node3D
 	_skeleton = _find_skeleton(_model_root)
+	_apply_model_material(_model_root)
 	if _skeleton != null:
 		for bone_name in ["thigh_l", "thigh_r", "calf_l", "calf_r", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "spine_02", "Head"]:
 			_bone_ids[bone_name] = _skeleton.find_bone(bone_name)
+
+func _apply_model_material(node: Node) -> void:
+	if node == null:
+		return
+	if node is MeshInstance3D and node.name == "SuperHero_Male":
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color(0.62, 0.74, 0.82)
+		material.roughness = 0.72
+		material.metallic = 0.04
+		material.metallic_specular = 0.35
+		node.material_override = material
+	for child in node.get_children():
+		_apply_model_material(child)
 
 func _find_skeleton(node: Node) -> Skeleton3D:
 	if node == null:
