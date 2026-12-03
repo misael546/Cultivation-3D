@@ -1,27 +1,74 @@
 extends Node3D
-## Builds a temporary greybox cave until the selected art assets are imported.
+## Private offline cave prototype. The market parchment exists only inside this scene.
 
 const PLAYER_SCENE: PackedScene = preload("res://player/player.tscn")
 const MOBILE_CONTROLS_SCRIPT: Script = preload("res://ui/mobile_controls.gd")
+const GAME_UI_SCRIPT: Script = preload("res://ui/game_ui.gd")
+const INTERACTION_SCRIPT: Script = preload("res://scripts/interaction_zone.gd")
+
+var _player: CharacterBody3D
+var _save_elapsed := 0.0
 
 func _ready() -> void:
 	_build_environment()
 	_build_cave()
-	var player := PLAYER_SCENE.instantiate()
-	player.name = "Player"
-	player.position = Vector3(0.0, 0.15, 2.0)
-	add_child(player)
+	_build_fixed_parchment()
+	_player = PLAYER_SCENE.instantiate() as CharacterBody3D
+	_player.name = "Player"
+	_player.add_to_group("player")
+	_player.position = SaveManager.get_position() if SaveManager.has_character() else Vector3(0.0, 0.15, 2.0)
+	add_child(_player)
 
+	var mobile_layer := CanvasLayer.new()
+	mobile_layer.name = "MobileHUD"
+	add_child(mobile_layer)
 	var controls := Control.new()
 	controls.name = "MobileControls"
 	controls.set_script(MOBILE_CONTROLS_SCRIPT)
-	controls.player = player
+	controls.player = _player
 	controls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var layer := CanvasLayer.new()
-	layer.name = "MobileHUD"
-	add_child(layer)
-	layer.add_child(controls)
+	mobile_layer.add_child(controls)
+
+	var ui_layer := CanvasLayer.new()
+	ui_layer.name = "GameInterface"
+	add_child(ui_layer)
+	var game_ui := Control.new()
+	game_ui.name = "GameUI"
+	game_ui.set_script(GAME_UI_SCRIPT)
+	game_ui.player = _player
+	game_ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui_layer.add_child(game_ui)
+	var parchment_zone := get_node("Parchment/InteractionZone") as Area3D
+	var interaction := parchment_zone.get_script()
+	# The Area3D script handles enter/exit signals; the UI never exposes the market outside this radius.
+	parchment_zone.body_entered.connect(interaction.new()._on_body_entered)
+	parchment_zone.body_exited.connect(interaction.new()._on_body_exited)
+	var interaction_instance = interaction.new()
+	interaction_instance.configure(game_ui)
+	parchment_zone.body_entered.disconnect(parchment_zone.body_entered.get_connections()[0].callable)
+	parchment_zone.body_exited.disconnect(parchment_zone.body_exited.get_connections()[0].callable)
+	parchment_zone.body_entered.connect(interaction_instance._on_body_entered)
+	parchment_zone.body_exited.connect(interaction_instance._on_body_exited)
+	_apply_character_appearance(game_ui)
+
+func _process(delta: float) -> void:
+	if SaveManager.has_character() and is_instance_valid(_player):
+		_save_elapsed += delta
+		if _save_elapsed >= 4.0:
+			_save_elapsed = 0.0
+			SaveManager.set_position(_player.global_position)
+			SaveManager.save_game()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+		if SaveManager.has_character() and is_instance_valid(_player):
+			SaveManager.set_position(_player.global_position)
+			SaveManager.save_game()
+
+func _apply_character_appearance(game_ui: Control) -> void:
+	if game_ui.has_method("_apply_character_appearance"):
+		game_ui._apply_character_appearance()
 
 func _build_environment() -> void:
 	var world_environment := WorldEnvironment.new()
@@ -33,7 +80,6 @@ func _build_environment() -> void:
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	world_environment.environment = environment
 	add_child(world_environment)
-
 	var key_light := DirectionalLight3D.new()
 	key_light.rotation_degrees = Vector3(-48.0, -28.0, 0.0)
 	key_light.light_energy = 0.45
@@ -46,10 +92,50 @@ func _build_cave() -> void:
 	_add_box("LeftWall", Vector3(-7, 2.0, 0), Vector3(0.5, 4.5, 18), Color(0.17, 0.18, 0.22))
 	_add_box("RightWall", Vector3(7, 2.0, 0), Vector3(0.5, 4.5, 18), Color(0.17, 0.18, 0.22))
 	_add_box("Ceiling", Vector3(0, 4.35, 0), Vector3(14, 0.5, 18), Color(0.12, 0.13, 0.17))
-	# The front remains open to represent the cave exit.
 	_add_box("ExitLeftPillar", Vector3(-5.8, 1.8, 8.7), Vector3(2.4, 3.8, 0.5), Color(0.20, 0.19, 0.22))
 	_add_box("ExitRightPillar", Vector3(5.8, 1.8, 8.7), Vector3(2.4, 3.8, 0.5), Color(0.20, 0.19, 0.22))
 	_add_box("ExitLintel", Vector3(0, 3.55, 8.7), Vector3(9.2, 0.6, 0.5), Color(0.20, 0.19, 0.22))
+
+func _build_fixed_parchment() -> void:
+	var stand := StaticBody3D.new()
+	stand.name = "Parchment"
+	stand.position = Vector3(3.0, 0.0, -2.5)
+	var pedestal_mesh := MeshInstance3D.new()
+	var pedestal := CylinderMesh.new()
+	pedestal.top_radius = 0.42
+	pedestal.bottom_radius = 0.55
+	pedestal.height = 0.65
+	pedestal_mesh.mesh = pedestal
+	pedestal_mesh.position.y = 0.325
+	var stone_material := StandardMaterial3D.new()
+	stone_material.albedo_color = Color(0.27, 0.25, 0.22)
+	pedestal_mesh.material_override = stone_material
+	stand.add_child(pedestal_mesh)
+	var scroll := MeshInstance3D.new()
+	var scroll_mesh := BoxMesh.new()
+	scroll_mesh.size = Vector3(0.65, 0.9, 0.08)
+	scroll.mesh = scroll_mesh
+	scroll.position = Vector3(0, 1.05, 0)
+	var scroll_material := StandardMaterial3D.new()
+	scroll_material.albedo_color = Color(0.78, 0.62, 0.34)
+	scroll_material.emission_enabled = true
+	scroll_material.emission = Color(0.18, 0.10, 0.025)
+	scroll.material_override = scroll_material
+	stand.add_child(scroll)
+	add_child(stand)
+
+	var zone := Area3D.new()
+	zone.name = "InteractionZone"
+	zone.position = Vector3(3.0, 0.0, -2.5)
+	var collision := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 2.4
+	collision.shape = shape
+	zone.add_child(collision)
+	var zone_script := INTERACTION_SCRIPT.new()
+	zone_script.configure(null)
+	zone.set_script(INTERACTION_SCRIPT)
+	stand.add_child(zone)
 
 func _add_box(node_name: String, box_position: Vector3, box_size: Vector3, color: Color) -> void:
 	var body := StaticBody3D.new()
