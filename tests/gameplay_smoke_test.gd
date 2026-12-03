@@ -61,14 +61,14 @@ func _run_smoke_test() -> void:
 		_fail("Humanoid model has no visible mesh instances.")
 		return
 	var skeleton := _find_skeleton(visual_root)
-	if skeleton == null or skeleton.find_bone("spine_02") < 0 or skeleton.find_bone("thigh_l") < 0:
-		_fail("Humanoid skeleton is missing expected torso or leg bones.")
+	if skeleton == null or skeleton.find_bone("upperarm_l") < 0 or skeleton.find_bone("thigh_l") < 0:
+		_fail("Humanoid skeleton is missing expected arm or leg bones.")
 		return
 	for frame in range(3):
 		await physics_frame
-	var torso_idle_pose := skeleton.get_bone_pose_rotation(skeleton.find_bone("spine_02"))
-	if torso_idle_pose.is_equal_approx(Quaternion.IDENTITY):
-		_fail("Procedural idle breathing pose did not animate the torso.")
+	var left_arm_pose := skeleton.get_bone_pose_rotation(skeleton.find_bone("upperarm_l"))
+	if left_arm_pose.is_equal_approx(Quaternion.IDENTITY):
+		_fail("Procedural idle pose did not lower the humanoid arms.")
 		return
 
 	var target := player.global_position + Vector3(0.0, 1.0, 0.0)
