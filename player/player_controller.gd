@@ -16,9 +16,57 @@ var _mobile_jump := false
 var _mobile_sprint := false
 var _gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 var _look_touch_id: int = -1
+var _skeleton: Skeleton3D
+var _bone_ids: Dictionary = {}
+var _animation_clock := 0.0
+var _model_root: Node3D
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_model_root = get_node_or_null("CharacterModel") as Node3D
+	_skeleton = _find_skeleton(_model_root)
+	if _skeleton != null:
+		for bone_name in ["thigh_l", "thigh_r", "calf_l", "calf_r", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "spine_02", "Head"]:
+			_bone_ids[bone_name] = _skeleton.find_bone(bone_name)
+
+func _find_skeleton(node: Node) -> Skeleton3D:
+	if node == null:
+		return null
+	if node is Skeleton3D:
+		return node
+	for child in node.get_children():
+		var result := _find_skeleton(child)
+		if result != null:
+			return result
+	return null
+
+func _set_bone_angle(bone_name: String, axis: Vector3, angle: float) -> void:
+	var bone_id := int(_bone_ids.get(bone_name, -1))
+	if bone_id >= 0 and _skeleton != null:
+		_skeleton.set_bone_pose_rotation(bone_id, Quaternion(axis, angle))
+
+func _update_procedural_animation(delta: float) -> void:
+	if _skeleton == null:
+		return
+	_animation_clock += delta
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	var moving := horizontal_speed > 0.35
+	var sprinting := horizontal_speed > walk_speed + 0.6
+	var blend := clampf(horizontal_speed / sprint_speed, 0.0, 1.0)
+	var stride_speed := 8.5 if sprinting else 6.0
+	var stride := sin(_animation_clock * stride_speed) * blend
+	var idle_breath := sin(_animation_clock * 1.8) * 0.025
+	# Lower the arms from the imported T-pose and animate a subtle breathing idle.
+	_set_bone_angle("upperarm_l", Vector3.FORWARD, 1.18 - stride * 0.22)
+	_set_bone_angle("upperarm_r", Vector3.FORWARD, -1.18 + stride * 0.22)
+	_set_bone_angle("lowerarm_l", Vector3.RIGHT, -0.12 - absf(stride) * 0.12)
+	_set_bone_angle("lowerarm_r", Vector3.RIGHT, 0.12 + absf(stride) * 0.12)
+	_set_bone_angle("thigh_l", Vector3.RIGHT, stride * 0.48)
+	_set_bone_angle("thigh_r", Vector3.RIGHT, -stride * 0.48)
+	_set_bone_angle("calf_l", Vector3.RIGHT, maxf(0.0, -stride) * 0.5)
+	_set_bone_angle("calf_r", Vector3.RIGHT, maxf(0.0, stride) * 0.5)
+	_set_bone_angle("spine_02", Vector3.RIGHT, idle_breath - (0.08 if moving else 0.0))
+	_set_bone_angle("Head", Vector3.RIGHT, -idle_breath * 0.6)
 
 func set_mobile_input(move: Vector2, jump_pressed: bool, sprint_pressed: bool) -> void:
 	_mobile_move = move.limit_length(1.0)
@@ -61,4 +109,5 @@ func _physics_process(delta: float) -> void:
 
 
 	move_and_slide()
+	_update_procedural_animation(delta)
 	_mobile_jump = false
