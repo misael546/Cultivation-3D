@@ -35,10 +35,9 @@ func _apply_model_material(node: Node) -> void:
 		return
 	if node is MeshInstance3D and node.name == "SuperHero_Male":
 		var material := StandardMaterial3D.new()
-		material.albedo_color = Color(0.62, 0.74, 0.82)
-		material.roughness = 0.72
-		material.metallic = 0.04
-		material.metallic_specular = 0.35
+		material.albedo_color = Color(0.78, 0.86, 0.94)
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.roughness = 0.78
 		node.material_override = material
 	for child in node.get_children():
 		_apply_model_material(child)
@@ -70,11 +69,7 @@ func _update_procedural_animation(delta: float) -> void:
 	var stride_speed := 8.5 if sprinting else 6.0
 	var stride := sin(_animation_clock * stride_speed) * blend
 	var idle_breath := sin(_animation_clock * 1.8) * 0.025
-	# Lower the arms from the imported T-pose and animate a subtle breathing idle.
-	_set_bone_angle("upperarm_l", Vector3.FORWARD, 1.18 - stride * 0.22)
-	_set_bone_angle("upperarm_r", Vector3.FORWARD, -1.18 + stride * 0.22)
-	_set_bone_angle("lowerarm_l", Vector3.RIGHT, -0.12 - absf(stride) * 0.12)
-	_set_bone_angle("lowerarm_r", Vector3.RIGHT, 0.12 + absf(stride) * 0.12)
+	# Keep the imported arm rest pose stable; animate locomotion through the legs and torso.
 	_set_bone_angle("thigh_l", Vector3.RIGHT, stride * 0.48)
 	_set_bone_angle("thigh_r", Vector3.RIGHT, -stride * 0.48)
 	_set_bone_angle("calf_l", Vector3.RIGHT, maxf(0.0, -stride) * 0.5)
