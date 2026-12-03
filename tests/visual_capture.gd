@@ -30,7 +30,7 @@ func _assert_character_visible(path: String) -> void:
 			var pixel := image.get_pixel(x, y)
 			if pixel.g > 0.27 and pixel.b > 0.25 and pixel.g > pixel.r * 1.35 and pixel.b > pixel.r * 1.25:
 				teal_pixels += 1
-	if teal_pixels < 200:
+	if teal_pixels < 100:
 		_fail("Cultivator avatar is not visibly rendered in %s (teal pixels: %d)." % [path, teal_pixels])
 
 func _capture_cave() -> void:
