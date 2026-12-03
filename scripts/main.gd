@@ -114,10 +114,10 @@ func _build_fixed_parchment() -> void:
 	pedestal.height = 0.65
 	pedestal_mesh.position.y = 0.325
 	pedestal_mesh.mesh = pedestal
-	stand.add_child(pedestal_mesh)
 	var stone_material := StandardMaterial3D.new()
 	stone_material.albedo_color = Color(0.27, 0.25, 0.22)
 	pedestal_mesh.material_override = stone_material
+	stand.add_child(pedestal_mesh)
 	var pedestal_collision := CollisionShape3D.new()
 	var pedestal_shape := CylinderShape3D.new()
 	pedestal_shape.radius = 0.55
@@ -130,12 +130,12 @@ func _build_fixed_parchment() -> void:
 	scroll_mesh.size = Vector3(0.65, 0.9, 0.08)
 	scroll.position = Vector3(0, 1.05, 0)
 	scroll.mesh = scroll_mesh
-	stand.add_child(scroll)
 	var scroll_material := StandardMaterial3D.new()
 	scroll_material.albedo_color = Color(0.78, 0.62, 0.34)
 	scroll_material.emission_enabled = true
 	scroll_material.emission = Color(0.18, 0.10, 0.025)
 	scroll.material_override = scroll_material
+	stand.add_child(scroll)
 	add_child(stand)
 
 	var zone := Area3D.new()
@@ -157,11 +157,11 @@ func _add_box(node_name: String, box_position: Vector3, box_size: Vector3, color
 	var mesh := BoxMesh.new()
 	mesh.size = box_size
 	mesh_instance.mesh = mesh
-	body.add_child(mesh_instance)
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	material.roughness = 0.95
 	mesh_instance.material_override = material
+	body.add_child(mesh_instance)
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = box_size
@@ -179,13 +179,13 @@ func _add_cave_crystal(crystal_position: Vector3, crystal_color: Color) -> void:
 	crystal_mesh.height = 1.45
 	crystal_mesh.radial_segments = 5
 	crystal.mesh = crystal_mesh
-	add_child(crystal)
 	var crystal_material := StandardMaterial3D.new()
 	crystal_material.albedo_color = crystal_color
 	crystal_material.emission_enabled = true
 	crystal_material.emission = crystal_color * 0.55
 	crystal_material.roughness = 0.25
 	crystal.material_override = crystal_material
+	add_child(crystal)
 	var glow := OmniLight3D.new()
 	glow.position = crystal_position + Vector3(0.0, 1.0, 0.0)
 	glow.light_color = crystal_color
@@ -201,12 +201,12 @@ func _add_torch(torch_position: Vector3) -> void:
 	lantern_mesh.radius = 0.16
 	lantern_mesh.height = 0.32
 	torch.mesh = lantern_mesh
-	add_child(torch)
 	var lantern_material := StandardMaterial3D.new()
 	lantern_material.albedo_color = Color(1.0, 0.55, 0.20)
 	lantern_material.emission_enabled = true
 	lantern_material.emission = Color(1.0, 0.32, 0.08) * 1.5
 	torch.material_override = lantern_material
+	add_child(torch)
 	var light := OmniLight3D.new()
 	light.position = torch_position
 	light.light_color = Color(1.0, 0.58, 0.30)
@@ -222,7 +222,6 @@ func _add_exit_barrier() -> void:
 	var plane := BoxMesh.new()
 	plane.size = Vector3(8.9, 3.25, 0.18)
 	barrier_mesh.mesh = plane
-	barrier.add_child(barrier_mesh)
 	var barrier_material := StandardMaterial3D.new()
 	barrier_material.albedo_color = Color(0.10, 0.38, 0.68, 0.22)
 	barrier_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -230,6 +229,7 @@ func _add_exit_barrier() -> void:
 	barrier_material.emission = Color(0.06, 0.28, 0.65) * 0.65
 	barrier_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	barrier_mesh.material_override = barrier_material
+	barrier.add_child(barrier_mesh)
 	var barrier_collision := CollisionShape3D.new()
 	var barrier_shape := BoxShape3D.new()
 	barrier_shape.size = plane.size
