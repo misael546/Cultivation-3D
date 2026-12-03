@@ -26,3 +26,9 @@ jobs:
           godot --headless --path . --quit-after 5 > /tmp/godot-start.log 2>&1 || { cat /tmp/godot-start.log; exit 1; }
           cat /tmp/godot-start.log
           if grep -Eq 'SCRIPT ERROR|ERROR:' /tmp/godot-start.log; then exit 1; fi
+      - name: Gameplay smoke test
+        shell: bash
+        run: |
+          godot --headless --path . --script tests/gameplay_smoke_test.gd > /tmp/godot-gameplay.log 2>&1 || { cat /tmp/godot-gameplay.log; exit 1; }
+          cat /tmp/godot-gameplay.log
+          if grep -Eq 'SCRIPT ERROR|ERROR:' /tmp/godot-gameplay.log; then exit 1; fi
