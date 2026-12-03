@@ -93,6 +93,7 @@ func _build_cave() -> void:
 	_add_box("ExitLeftPillar", Vector3(-5.8, 1.8, 8.7), Vector3(2.4, 3.8, 0.5), Color(0.20, 0.19, 0.22))
 	_add_box("ExitRightPillar", Vector3(5.8, 1.8, 8.7), Vector3(2.4, 3.8, 0.5), Color(0.20, 0.19, 0.22))
 	_add_box("ExitLintel", Vector3(0, 3.55, 8.7), Vector3(9.2, 0.6, 0.5), Color(0.20, 0.19, 0.22))
+	_add_exit_barrier()
 	_add_box("InnerRidge", Vector3(0, 4.0, 0), Vector3(10.5, 0.45, 14.0), Color(0.14, 0.15, 0.19))
 	_add_cave_crystal(Vector3(-5.2, 0.0, -5.4), Color(0.20, 0.72, 1.0))
 	_add_cave_crystal(Vector3(5.0, 0.0, -5.0), Color(0.62, 0.30, 1.0))
@@ -212,3 +213,26 @@ func _add_torch(torch_position: Vector3) -> void:
 	light.light_energy = 0.8
 	light.omni_range = 5.5
 	add_child(light)
+
+func _add_exit_barrier() -> void:
+	var barrier := StaticBody3D.new()
+	barrier.name = "SealedExit"
+	barrier.position = Vector3(0.0, 1.7, 8.45)
+	var barrier_mesh := MeshInstance3D.new()
+	var plane := BoxMesh.new()
+	plane.size = Vector3(8.9, 3.25, 0.18)
+	barrier_mesh.mesh = plane
+	barrier.add_child(barrier_mesh)
+	var barrier_material := StandardMaterial3D.new()
+	barrier_material.albedo_color = Color(0.10, 0.38, 0.68, 0.22)
+	barrier_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	barrier_material.emission_enabled = true
+	barrier_material.emission = Color(0.06, 0.28, 0.65) * 0.65
+	barrier_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	barrier_mesh.material_override = barrier_material
+	var barrier_collision := CollisionShape3D.new()
+	var barrier_shape := BoxShape3D.new()
+	barrier_shape.size = plane.size
+	barrier_collision.shape = barrier_shape
+	barrier.add_child(barrier_collision)
+	add_child(barrier)
