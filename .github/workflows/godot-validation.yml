@@ -32,3 +32,17 @@ jobs:
           godot --headless --path . --script tests/gameplay_smoke_test.gd > /tmp/godot-gameplay.log 2>&1 || { cat /tmp/godot-gameplay.log; exit 1; }
           cat /tmp/godot-gameplay.log
           if grep -Eq 'SCRIPT ERROR|ERROR:' /tmp/godot-gameplay.log; then exit 1; fi
+      - name: Capture cave graphics
+        shell: bash
+        run: |
+          apt-get update -qq
+          apt-get install -y xvfb libgl1-mesa-dri
+          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 godot --path . --script tests/visual_capture.gd > /tmp/godot-visual.log 2>&1 || { cat /tmp/godot-visual.log; exit 1; }
+          cat /tmp/godot-visual.log
+          if grep -Eq 'SCRIPT ERROR|ERROR:' /tmp/godot-visual.log; then exit 1; fi
+          test -s /tmp/cultivation-cave.png
+      - name: Upload cave screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: cave-visual-capture
+          path: /tmp/cultivation-cave.png
