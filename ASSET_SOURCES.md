@@ -1,26 +1,32 @@
 # Fuentes de recursos gráficos
 
-La dirección visual se decidirá con los recursos seleccionados. Antes de incorporar cada descarga se conservarán su URL original, nombre del paquete y licencia concreta.
+La dirección visual propuesta es fantasía oriental estilizada. Estos paquetes son candidatos concretos para el prototipo. Los modelos definitivos se descargarán e importarán por lotes pequeños después de probar escala, materiales, rig y rendimiento en Godot Android.
 
-## Candidatos revisados
+## Selección principal
 
-| Uso | Recurso | Fuente | Licencia / observaciones |
+| Uso | Recurso | Enlace | Datos verificados |
 |---|---|---|---|
-| Personaje base | Universal Base Characters | https://quaternius.com/packs/universalbasecharacters.html | La ficha del paquete indica CC0. Seis bases humanoides riggeadas; comprobar el archivo de licencia incluido en la descarga. |
-| Ropa | Modular Character Outfits - Fantasy | https://quaternius.com/packs/modularcharacteroutfitsfantasy.html | La ficha del paquete indica CC0. Diseñado para las bases humanoides de Quaternius. |
-| Animaciones | Universal Animation Library | https://quaternius.com/packs/universalanimationlibrary2.html | 130+ animaciones, incluye locomoción, combos de combate, parkour y acciones de cultivo; la ficha declara CC0 y compatibilidad con Godot. |
-| Entornos naturales | Stylized Nature MegaKit | https://quaternius.com/ | Candidato de vegetación y rocas; confirmar CC0 en la ficha y el ZIP concreto antes de integrarlo. |
-| Objetos de fantasía | Fantasy Props MegaKit | https://quaternius.com/ | Candidato para libros, pociones, cofres, armas y utilería; confirmar CC0 en la ficha y el ZIP concreto. |
-| Entornos y utilería | Catálogo Quaternius | https://quaternius.com/ | Cada paquete declara su propia licencia; no asumir una licencia global. Priorizar paquetes CC0. |
-| Texturas, modelos y HDRI | Poly Haven | https://polyhaven.com/ | La biblioteca declara CC0 para sus recursos; guardar la página/licencia del recurso concreto. |
+| Personaje base | Universal Base Characters | https://quaternius.com/packs/universalbasecharacters.html | 6 modelos humanoides, 20 peinados, rig humanoide, glTF/FBX, CC0. |
+| Ropa | Modular Character Outfits - Fantasy | https://quaternius.com/packs/modularcharacteroutfitsfantasy.html | 12 conjuntos, 62 piezas modulares, 3 variantes de textura por conjunto, rig humanoide, CC0. |
+| Animaciones | Universal Animation Library 2 | https://quaternius.com/packs/universalanimationlibrary2.html | 130+ animaciones, combos cuerpo a cuerpo, parkour, agricultura y pesca; compatible con Godot, CC0. |
+| Naturaleza | Stylized Nature MegaKit | https://quaternius.com/packs/stylizednaturemegakit.html | 116 modelos: árboles, plantas, flores, rocas y vegetación; glTF/FBX, CC0. |
+| Criaturas | Bestiary - Dungeon Monsters Kit | https://quaternius.com/packs/bestiarydungeonmonsterskit.html | 7 enemigos con 3 variantes de color, rig humanoide, GLB/FBX, CC0. |
+| Objetos | Fantasy Props MegaKit | https://quaternius.com/packs/fantasypropsmegakit | 200+ modelos: muebles, herramientas, armas, libros, pociones y cofres; glTF/FBX, CC0. |
+| Texturas e iluminación | Poly Haven | https://polyhaven.com/es | Modelos 3D, texturas PBR y HDRI publicados bajo CC0. |
 
-## Revisión de licencia
+## Licencias y cautelas
 
-- Quaternius explica que cada paquete muestra su licencia y que puede ser CC0 o QAL: https://quaternius.com/faq.html
-- Poly Haven declara que sus modelos, texturas y HDRI se publican bajo CC0: https://polyhaven.com/license
-- No incluir recursos con licencia desconocida, restricciones incompatibles o coste sin aprobación.
-- Antes de publicar una build, comprobar de nuevo las licencias de los archivos efectivamente descargados.
+- Quaternius indica la licencia en la ficha de cada paquete y también incluye un archivo de licencia en la descarga: https://quaternius.com/faq.html
+- Los seis paquetes Quaternius de la tabla indican CC0 en sus fichas consultadas.
+- Poly Haven declara CC0 para sus HDRI, texturas y modelos: https://polyhaven.com/es/license
+- Guardar los archivos de licencia originales en `assets/licenses/` cuando se incorporen los paquetes.
+- No incluir archivos premium/source que requieran pago. Descargar únicamente la versión gratuita disponible y verificar el ZIP recibido.
+- Aunque CC0 permite uso comercial, conservar un registro de procedencia por transparencia.
 
-## Importación en Godot
+## Integración en Godot
 
-Preferir glTF 2.0 (.glb/.gltf) cuando el paquete lo ofrezca. Para personajes, revisar escala, esqueleto, materiales y animaciones en una escena de prueba antes de conectarlos al controlador. Mantener los archivos originales y las notas de licencia dentro de `assets/licenses/`.
+1. Descargar el formato glTF/GLB cuando esté disponible.
+2. Importar primero un personaje, un conjunto de animaciones y una pequeña selección de utilería.
+3. Verificar el esqueleto humanoide y retargetear animaciones antes de sustituir el personaje provisional.
+4. Probar materiales y coste de renderizado con GL Compatibility en Android.
+5. No cargar todos los modelos del paquete en la escena: mantener recursos por zonas y usar LOD/instancing cuando corresponda.
