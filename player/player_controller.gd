@@ -306,22 +306,22 @@ func _make_avatar_arm(label: String, at: Vector3, skin: Material, sleeve: Materi
 	pivot.name = label
 	pivot.position = at
 	var upper := CapsuleMesh.new()
-	upper.radius = 0.13
-	upper.height = 0.48
-	_avatar_part(pivot, "Sleeve", upper, Vector3(0, -0.18, 0), Vector3.ONE, sleeve)
+	upper.radius = 0.105
+	upper.height = 0.42
+	_avatar_part(pivot, "Sleeve", upper, Vector3(0, -0.16, 0), Vector3.ONE, sleeve)
 	var lower := CapsuleMesh.new()
-	lower.radius = 0.085
-	lower.height = 0.34
-	_avatar_part(pivot, "Forearm", lower, Vector3(0, -0.51, 0), Vector3.ONE, skin)
+	lower.radius = 0.073
+	lower.height = 0.30
+	_avatar_part(pivot, "Forearm", lower, Vector3(0, -0.47, 0), Vector3.ONE, skin)
 	var cuff := CylinderMesh.new()
-	cuff.top_radius = 0.105
-	cuff.bottom_radius = 0.105
-	cuff.height = 0.075
-	_avatar_part(pivot, "GoldWristCuff", cuff, Vector3(0, -0.43, 0), Vector3.ONE, _avatar_material(Color(0.78, 0.52, 0.18), 0.35))
+	cuff.top_radius = 0.086
+	cuff.bottom_radius = 0.086
+	cuff.height = 0.06
+	_avatar_part(pivot, "GoldWristCuff", cuff, Vector3(0, -0.39, 0), Vector3.ONE, _avatar_material(Color(0.78, 0.52, 0.18), 0.35))
 	var hand := SphereMesh.new()
-	hand.radius = 0.09
-	hand.height = 0.16
-	_avatar_part(pivot, "Hand", hand, Vector3(0, -0.71, 0), Vector3.ONE, skin)
+	hand.radius = 0.075
+	hand.height = 0.14
+	_avatar_part(pivot, "Hand", hand, Vector3(0, -0.66, 0), Vector3.ONE, skin)
 	return pivot
 
 func _make_avatar_leg(label: String, at: Vector3, pants: Material, boots: Material) -> Node3D:
