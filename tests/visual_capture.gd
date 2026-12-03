@@ -53,8 +53,8 @@ func _capture_cave() -> void:
 	var original_camera_position := player_camera.position
 	var original_camera_rotation := player_camera.rotation
 	var original_camera_fov := player_camera.fov
-	player_camera.position = Vector3(0.0, 0.1, 2.7)
-	player_camera.rotation_degrees = Vector3(-8.0, 0.0, 0.0)
+	player_camera.position = Vector3(0.0, 0.1, -2.7)
+	player_camera.rotation_degrees = Vector3(-8.0, 180.0, 0.0)
 	player_camera.fov = 50.0
 	for frame in range(2):
 		await process_frame
