@@ -112,8 +112,8 @@ func _build_fixed_parchment() -> void:
 	pedestal.bottom_radius = 0.55
 	pedestal.height = 0.65
 	pedestal_mesh.position.y = 0.325
-	stand.add_child(pedestal_mesh)
 	pedestal_mesh.mesh = pedestal
+	stand.add_child(pedestal_mesh)
 	var stone_material := StandardMaterial3D.new()
 	stone_material.albedo_color = Color(0.27, 0.25, 0.22)
 	pedestal_mesh.material_override = stone_material
@@ -128,8 +128,8 @@ func _build_fixed_parchment() -> void:
 	var scroll_mesh := BoxMesh.new()
 	scroll_mesh.size = Vector3(0.65, 0.9, 0.08)
 	scroll.position = Vector3(0, 1.05, 0)
-	stand.add_child(scroll)
 	scroll.mesh = scroll_mesh
+	stand.add_child(scroll)
 	var scroll_material := StandardMaterial3D.new()
 	scroll_material.albedo_color = Color(0.78, 0.62, 0.34)
 	scroll_material.emission_enabled = true
@@ -155,8 +155,8 @@ func _add_box(node_name: String, box_position: Vector3, box_size: Vector3, color
 	var mesh_instance := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = box_size
-	body.add_child(mesh_instance)
 	mesh_instance.mesh = mesh
+	body.add_child(mesh_instance)
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	material.roughness = 0.95
@@ -172,13 +172,13 @@ func _add_cave_crystal(crystal_position: Vector3, crystal_color: Color) -> void:
 	var crystal := MeshInstance3D.new()
 	crystal.name = "SpiritCrystal"
 	crystal.position = crystal_position + Vector3(0.0, 0.72, 0.0)
-	add_child(crystal)
 	var crystal_mesh := CylinderMesh.new()
 	crystal_mesh.top_radius = 0.0
 	crystal_mesh.bottom_radius = 0.34
 	crystal_mesh.height = 1.45
 	crystal_mesh.radial_segments = 5
 	crystal.mesh = crystal_mesh
+	add_child(crystal)
 	var crystal_material := StandardMaterial3D.new()
 	crystal_material.albedo_color = crystal_color
 	crystal_material.emission_enabled = true
@@ -196,11 +196,11 @@ func _add_torch(torch_position: Vector3) -> void:
 	var torch := MeshInstance3D.new()
 	torch.name = "SpiritLantern"
 	torch.position = torch_position
-	add_child(torch)
 	var lantern_mesh := SphereMesh.new()
 	lantern_mesh.radius = 0.16
 	lantern_mesh.height = 0.32
 	torch.mesh = lantern_mesh
+	add_child(torch)
 	var lantern_material := StandardMaterial3D.new()
 	lantern_material.albedo_color = Color(1.0, 0.55, 0.20)
 	lantern_material.emission_enabled = true
